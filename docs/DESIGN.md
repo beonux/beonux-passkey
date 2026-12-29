@@ -117,4 +117,4 @@ Lean and Anneal come with the steps they belong to: that no signature leaves wit
 
 ## The trial
 
-On 29 December 2026 a script of 45 lines sent raw commands to `swtpm`. It made a P-256 key, hashed 200 bytes, and signed the hash. OpenSSL accepted the signature. This shows that the TPM can do the cryptography without a library. It was not tried on a real TPM.
+On 29 December 2026 a short script sent raw commands to `swtpm`. It made a P-256 key, hashed 200 bytes, and signed the hash. OpenSSL accepted the signature. This shows that the TPM can do the cryptography without a library. It was not tried on a real TPM.
