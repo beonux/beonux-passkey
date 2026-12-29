@@ -182,7 +182,7 @@ impl Tpm {
         self.with_wrapping_key(|tpm, wrapping| {
             let parts = [sized(&key.private)?, sized(&key.public)?].concat();
             let answer = tpm.ask(LOAD, Some(wrapping), &parts)?;
-            let loaded = handle(&answer)?;
+            let loaded = key_handle(&answer)?;
             let signed = tpm.sign_loaded(loaded, digest);
             tpm.forget(loaded)?;
             signed
@@ -226,7 +226,7 @@ impl Tpm {
     ) -> Result<Out, Error> {
         let asked = [&NOTHING_SECRET[..], &[0, 26], &WRAPPING, &NO_CONDITIONS].concat();
         let answer = self.ask(CREATE_PRIMARY, Some(OWNER), &asked)?;
-        let wrapping = handle(&answer)?;
+        let wrapping = key_handle(&answer)?;
         let out = step(self, wrapping);
         self.forget(wrapping)?;
         out
@@ -291,7 +291,7 @@ fn parameters(answer: &[u8]) -> Result<Reader<'_>, Error> {
 }
 
 /// The name of a key that is loaded in the TPM.
-fn handle(answer: &[u8]) -> Result<[u8; 4], Error> {
+fn key_handle(answer: &[u8]) -> Result<[u8; 4], Error> {
     answer.first_chunk().copied().ok_or(Error::Short)
 }
 
