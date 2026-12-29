@@ -2,7 +2,7 @@
 
 A passkey replaces the password of a website with a key. Today a person on Beonux keeps that key on a security key or a phone. With beonux-passkey the computer keeps it, inside its security chip (TPM 2.0), and the person confirms each use with the password or the fingerprint of the computer.
 
-This page says what will be built. The first seven of the steps below exist; the last one does not.
+This page says what will be built. The first six of the steps below exist, and the seventh in part.
 
 ## What must hold
 
@@ -143,7 +143,7 @@ Each step ends with tests, and the next one starts when it is green.
 4. The question through polkit, and the end of a request when the session changes. Built, and tried in a test machine with Beonux: yes, cancel, no answer, a second question at once, another screen, and a name of 253 characters.
 5. The service, with its own user and its limits in systemd. Built, and tried in a test machine with Beonux and a TPM in software: a new passkey, a sign-in, a second account, a silent look, a cancelled request, a browser that closes, a second person who comes to the screen, and the sign-in screen, where nothing is served. OpenSSL accepted the signatures. A small script stood in for the browser.
 6. Chrome and Firefox in a test machine with a TPM, and the window with a name of 253 characters. Tried with both from Flathub: a new passkey, a second account, a choice between the two, a sign-in that names the passkey, and a no. Also Chrome ending during the question, and Cancel in Firefox. OpenSSL accepted the signatures, and the window showed the whole name.
-7. The page in System Settings, and the end of a list when its account is removed.
+7. The page in System Settings, and the end of a list when its account is removed. The service side is built, and tried in a test machine with Beonux: a list that follows changes, a removal with yes and with no, a page that closes during the question, an account that is not at the screen, a home folder that is missing, an account that is removed and its number given to another, and both decisions about an earlier account. The page itself is not built yet.
 8. A real computer.
 
 Lean and Anneal come with the steps they belong to: that no signature leaves without a yes, that an entry never reaches another person, that a list is erased only when its account is known to be gone, and that the readers never go past the end of what they were given.
