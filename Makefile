@@ -59,6 +59,7 @@ anneal:
 	@cargo anneal verify --request proofs/anneal/usable.json
 	@cargo anneal verify --request proofs/anneal/silent.json
 	@cargo anneal verify --request proofs/anneal/offered.json
+	@cargo anneal verify --request proofs/anneal/confirmed.json
 
 licences:
 	@reuse lint --quiet

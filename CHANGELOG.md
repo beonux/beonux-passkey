@@ -8,3 +8,4 @@ All notable changes to this project will be documented in this file.
 - Add the language of the TPM: make a key, sign, hash.
 - Add the language of the browser: packets, CBOR and the requests of CTAP 2.0.
 - Add the list of passkeys, one file for each person.
+- Add the question to the person, through polkit.

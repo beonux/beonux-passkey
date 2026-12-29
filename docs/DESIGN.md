@@ -2,7 +2,7 @@
 
 A passkey replaces the password of a website with a key. Today a person on Beonux keeps that key on a security key or a phone. With beonux-passkey the computer keeps it, inside its security chip (TPM 2.0), and the person confirms each use with the password or the fingerprint of the computer.
 
-This page says what will be built. The first three of the steps below exist; the others do not.
+This page says what will be built. The first four of the steps below exist; the others do not.
 
 ## What must hold
 
@@ -63,7 +63,9 @@ The service asks polkit, for the session in front of the screen, with a rule tha
 
 The rule says no to every session that is not in front of the screen, and to every session from another computer. Only the user of the service may ask polkit this question.
 
-A request ends when the session is no longer in front of the screen.
+A request ends when the session is no longer in front of the screen, and a yes that arrives after that does not count.
+
+The program asks through `busctl`, a part of systemd. It names a process of the person, their own systemd, and polkit finds the session from it. The line break before the name of the website comes with the question, for polkit keeps only the last line of a text in a policy file.
 
 A long name can deceive: `bank.com.login.example.org` belongs to `example.org`. The window shows the whole name on a line of its own and never cuts it, least of all at the end, which says whose website it is.
 
@@ -120,7 +122,7 @@ Each step ends with tests, and the next one starts when it is green.
 1. The language of the TPM: make a key, load it, hash and sign, against `swtpm`. Built.
 2. The language of the browser: CBOR, CTAP HID and the requests of CTAP 2.0, with fuzzing, for these read what others send. Built.
 3. The list of passkeys: written whole or not at all, one owner for each entry. Built.
-4. The question through polkit, and the end of a request when the session changes.
+4. The question through polkit, and the end of a request when the session changes. Built, and tried in a test machine with Beonux: yes, cancel, no answer, a second question at once, another screen, and a name of 253 characters.
 5. The service, with its own user and its limits in systemd.
 6. Chrome and Firefox in a test machine with a TPM, and the window with a name of 253 characters.
 7. The page in System Settings.

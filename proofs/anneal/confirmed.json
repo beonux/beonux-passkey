@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "compilation": {"source_root": "../../src/person", "crate_root": "confirmed.rs", "crate_name": "confirmed", "edition": "2021", "source_files": ["confirmed.rs"]},
+  "scope": {"kind": "selected_unit", "roots": ["confirmed"]},
+  "proof": {"source_root": "confirmed", "sources": [
+    {"module": "Spec", "path": "Spec.lean", "role": "specification"},
+    {"module": "Proof", "path": "Proof.lean", "role": "proof"}]}
+}
