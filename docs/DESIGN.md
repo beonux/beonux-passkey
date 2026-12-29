@@ -57,6 +57,8 @@ In three places it is stricter than CTAP, or different from it:
 
 The browser hears every tenth of a second that the person is still being asked. The question ends after 60 seconds, when the browser takes the request back, and when no program has the security key open any more.
 
+A no counts for the same request sent again within two seconds. Firefox takes a no for a finger that was not recognised and repeats the request at once, so without this the window would come back each time.
+
 When a website has several accounts here and names none of them, one yes counts for all: the browser lets the person choose. The service gives the next account only to the same program, for the same person, and within 30 seconds.
 
 A browser may look whether a passkey is there without asking the person. That answer says that nobody was asked, so no website accepts it as a sign-in.
@@ -136,7 +138,7 @@ Each step ends with tests, and the next one starts when it is green.
 3. The list of passkeys: written whole or not at all, one owner for each entry. Built.
 4. The question through polkit, and the end of a request when the session changes. Built, and tried in a test machine with Beonux: yes, cancel, no answer, a second question at once, another screen, and a name of 253 characters.
 5. The service, with its own user and its limits in systemd. Built, and tried in a test machine with Beonux and a TPM in software: a new passkey, a sign-in, a second account, a silent look, a cancelled request, a browser that closes, a second person who comes to the screen, and the sign-in screen, where nothing is served. OpenSSL accepted the signatures. A small script stood in for the browser.
-6. Chrome and Firefox in a test machine with a TPM, and the window with a name of 253 characters. Chrome from Flathub works there: a new passkey, a second account, a choice between the two, a sign-in that names the passkey, a no, and Chrome ending during the question. OpenSSL accepted the signatures, and the window showed the whole name. Firefox was not tried yet.
+6. Chrome and Firefox in a test machine with a TPM, and the window with a name of 253 characters. Tried with both from Flathub: a new passkey, a second account, a choice between the two, a sign-in that names the passkey, and a no. Also Chrome ending during the question, and Cancel in Firefox. OpenSSL accepted the signatures, and the window showed the whole name.
 7. The page in System Settings, and the end of a list when its account is removed.
 8. A real computer.
 

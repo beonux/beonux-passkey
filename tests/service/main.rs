@@ -26,6 +26,9 @@ use std::time::Duration;
 use std::{fs, thread};
 use Value::{Bool, Bytes, List as Values, Number, Text};
 
+/// Long enough for the same message to be a new wish.
+const LATER: Duration = Duration::from_secs(3);
+
 fn named<'a>(entries: &[(&'a str, Value<'a>)]) -> Value<'a> {
     let entry = |(name, value): &(&'a str, Value<'a>)| (Text(name), value.clone());
     Value::map(entries.iter().map(entry).collect())
@@ -158,6 +161,7 @@ fn without_a_yes_nothing_is_made() {
     let wish = make("example.org", &[1], &[]);
     desk.fake.set("answer", NO);
     assert_eq!(desk.ask(1, &wish), [0x27]);
+    desk.step(LATER);
     desk.fake.set("answer", "strange");
     assert_eq!(desk.ask(1, &wish), [0x7F]);
     desk.fake.set("wait", "");
@@ -173,6 +177,23 @@ fn without_a_yes_nothing_is_made() {
     assert_eq!(desk.send(1, 0x86, &[0; 8])[0][4], 0x86);
     assert!(desk.step(STEP).is_empty());
     assert!(desk.list().all().is_empty());
+}
+
+#[test]
+fn a_no_is_not_asked_again() {
+    let mut desk = Desk::new("again");
+    let wish = make("example.org", &[1], &[]);
+    desk.fake.set("answer", NO);
+    assert_eq!(desk.ask(1, &wish), [0x27]);
+    // Firefox sends the same message at once. Now the person would say yes.
+    desk.fake.set("answer", YES);
+    assert_eq!(joined(&desk.begin(1, &wish)), [0x30]);
+    assert_eq!(joined(&desk.begin(1, &wish)), [0x30]);
+    // Another message, another program, or later: a new question.
+    assert_eq!(desk.ask(1, &make("example.org", &[2], &[]))[0], 0);
+    assert_eq!(desk.ask(2, &wish)[0], 0);
+    desk.step(LATER);
+    assert_eq!(desk.ask(1, &wish)[0], 0);
 }
 
 #[test]
@@ -207,6 +228,7 @@ fn a_person_who_leaves_ends_the_question() {
     desk.fake.set("seat", "(so) \"\" \"/\"");
     assert!(waits(&desk.step(STEP)));
     assert_eq!(joined(&desk.step(Duration::from_secs(1))), [0x27]);
+    desk.step(LATER);
     // Now nobody is there to ask.
     assert_eq!(desk.ask(1, &wish), [0x30]);
     desk.fake.set("seat", "strange");
