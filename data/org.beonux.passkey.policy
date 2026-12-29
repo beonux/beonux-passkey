@@ -30,4 +30,40 @@
     </defaults>
     <annotate key="org.freedesktop.policykit.owner">unix-user:beonux-passkey</annotate>
   </action>
+  <action id="org.beonux.passkey.remove">
+    <description>Remove a passkey</description>
+    <description xml:lang="fr">Supprimer une clé d’accès</description>
+    <message>Remove the passkey for this website?$(line)$(website)</message>
+    <message xml:lang="fr">Supprimer la clé d’accès de ce site ?$(line)$(website)</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_self</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.owner">unix-user:beonux-passkey</annotate>
+  </action>
+  <action id="org.beonux.passkey.adopt">
+    <description>Use the passkeys of an earlier account</description>
+    <description xml:lang="fr">Utiliser les clés d’accès d’un ancien compte</description>
+    <message>Use the passkeys of an earlier account?$(line)They may belong to another person.</message>
+    <message xml:lang="fr">Utiliser les clés d’accès d’un ancien compte ?$(line)Elles appartiennent peut-être à une autre personne.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.owner">unix-user:beonux-passkey</annotate>
+  </action>
+  <action id="org.beonux.passkey.erase">
+    <description>Erase the passkeys of an earlier account</description>
+    <description xml:lang="fr">Effacer les clés d’accès d’un ancien compte</description>
+    <message>Erase the passkeys of an earlier account?$(line)They may belong to another person, and cannot come back.</message>
+    <message xml:lang="fr">Effacer les clés d’accès d’un ancien compte ?$(line)Elles appartiennent peut-être à une autre personne, et ne pourront pas être récupérées.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.owner">unix-user:beonux-passkey</annotate>
+  </action>
 </policyconfig>

@@ -4,6 +4,8 @@
 //! The whole way of a request: packets of a browser, the question, a TPM in
 //! software, and the answer.
 
+#[path = "../accounts/mod.rs"]
+mod accounts;
 #[path = "../bus/mod.rs"]
 mod bus;
 #[path = "../common/mod.rs"]
@@ -11,7 +13,9 @@ mod common;
 mod desk;
 #[path = "../openssl/mod.rs"]
 mod openssl;
+mod page;
 mod run;
+mod socket;
 
 use beonux_passkey::cbor::Value;
 use beonux_passkey::ctap::{answer::about, User};
@@ -267,7 +271,10 @@ fn a_passkey_that_is_removed_during_the_question_does_not_sign() {
     desk.fake.set("wait", "");
     let first = desk.begin(1, &sign_in("example.org", &[], false));
     assert!(waits(&first));
-    desk.store().write(1000, &List::default()).expect("a list");
+    desk.service
+        .store()
+        .write(1000, &List::default())
+        .expect("a list");
     fs::remove_file(desk.fake.folder.join("wait")).expect("the person answers");
     assert_eq!(desk.finish(first), [0x2E]);
 }
@@ -379,7 +386,7 @@ fn a_full_or_damaged_list_takes_nothing() {
         };
         full.add(one).expect("there is room");
     }
-    desk.store().write(1000, &full).expect("a list");
+    desk.service.store().write(1000, &full).expect("a list");
     let wish = make("example.org", &[1], &[]);
     assert_eq!(desk.ask(1, &wish), [0x28]);
     assert_eq!(desk.list(), full);

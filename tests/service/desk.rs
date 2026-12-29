@@ -4,10 +4,11 @@
 //! A service with everything around it: a person, a TPM in software that can
 //! break, a folder for the lists, and a clock.
 
+use crate::accounts::accounts;
 use crate::bus::Fake;
 use crate::common::Swtpm;
 use beonux_passkey::hid::Packet;
-use beonux_passkey::list::{List, Store};
+use beonux_passkey::list::{Accounts, Kept, List, Store};
 use beonux_passkey::service::Service;
 use beonux_passkey::tpm::Tpm;
 use std::io::{self, Read, Write};
@@ -86,8 +87,9 @@ impl Desk {
         });
         let (fake, now) = (Fake::new(&format!("service-{name}")), Instant::now());
         fs::create_dir(fake.folder.join("lists")).expect("a folder");
-        let store = Store::open(fake.folder.join("lists")).expect("the folder");
-        let service = Service::new(tpm, store, fake.bus.clone(), now);
+        let people = Accounts::at(accounts(&fake.folder, &[1000, 1001]));
+        let store = Store::open(fake.folder.join("lists"), people).expect("the folder");
+        let service = Service::new(tpm, Arc::new(store), fake.bus.clone(), now);
         let mut desk = Self {
             service,
             fake,
@@ -102,12 +104,11 @@ impl Desk {
         desk
     }
 
-    pub fn store(&self) -> Store {
-        Store::open(self.fake.folder.join("lists")).expect("the folder")
-    }
-
     pub fn list(&self) -> List {
-        self.store().read(1000).expect("a list")
+        match self.service.store().read(1000).expect("a list") {
+            Kept::Own(list) => list,
+            Kept::Earlier => panic!("a list of an earlier account"),
+        }
     }
 
     pub fn packets(channel: u32, command: u8, data: &[u8]) -> Vec<Packet> {

@@ -2,7 +2,7 @@
 
 A passkey replaces the password of a website with a key. Today a person on Beonux keeps that key on a security key or a phone. With beonux-passkey the computer keeps it, inside its security chip (TPM 2.0), and the person confirms each use with the password or the fingerprint of the computer.
 
-This page says what will be built. The first five of the steps below exist; the others do not.
+This page says what will be built. The first seven of the steps below exist; the last one does not.
 
 ## What must hold
 
@@ -87,19 +87,23 @@ Each person has one file, named after the number of their account. The list is w
 
 A person can have 1000 passkeys. A new one for the same website and account takes the place of the old one, as CTAP asks.
 
-Linux may give the number of a removed account to a new one. The service must therefore erase the list when an account is removed.
+Linux may give the number of a removed account to a new one. So the file also says when the home folder of its account was made. When the folder of today is another one, the passkeys are not shown, not used and not erased, and no new one is made, until an administrator says whose they are.
+
+The service erases a list by itself in one case only: `/etc/passwd` was read to its end, names root, and does not name the account. Accounts that are not in that file get no passkeys.
 
 ### The service
 
-`data/` holds what the system needs: the user, the rights on `/dev/uhid`, the unit for systemd and the rule for polkit. The unit takes away everything but the two devices, the system bus and one folder. The program gets its paths from the unit and opens nothing without them, so that nobody opens a real TPM by accident.
+`data/` holds what the system needs: the user, the rights on `/dev/uhid`, the unit for systemd and the rule for polkit. The unit takes away everything but the two devices, the system bus, one folder and one socket. It sees the home folders without being able to write there, for it looks when they were made. The program gets its paths from the unit and opens nothing without them, so that nobody opens a real TPM by accident.
 
 Linux lets only the person in front of the screen open the security key. A program that has it open keeps it, though, also when another person comes to the screen. So with each such change the key goes away, and a new one appears. Requests that were still on the way are thrown away. In a test machine, a program of the first person could look for passkeys of the second one before this was built, and cannot now.
 
-One thread reads from Linux, for the standard library cannot wait for a file and a clock at once. When a device is gone the program ends, and systemd starts it again. The journal says what broke, and names no website and no account.
+One thread reads from Linux and one takes the connections of the page, for the standard library cannot wait for a file and a clock at once. When a device is gone the program ends, and systemd starts it again. The journal says what broke, and names no website and no account.
 
 ### Seeing and removing
 
-System Settings lists the passkeys of the person and removes them, through a local socket that knows which user is asking. The browser cannot erase them: the command for that is refused.
+System Settings lists the passkeys of the person and removes them, through a local socket that knows which account is asking. Each removal asks for the password or the fingerprint, in a window that names the website. [PAGE.md](PAGE.md) has the words of the socket. The browser cannot erase passkeys: the command for that is refused.
+
+There is one question at a time, for the page or for a browser, so that the person knows what a yes is for. Lists are changed by one thread, one after the other. The threads of the connections only read them, and an account can have four of those at once.
 
 ## What a person must know
 
@@ -121,7 +125,7 @@ System Settings lists the passkeys of the person and removes them, through a loc
 
 ## Dependencies
 
-The program uses no crates. The TPM does the cryptography, and `/dev/tpmrm0` and `/dev/uhid` are files that the standard library reads and writes. To know which user is on the other end of the socket needs one call to the system, in one small file with `unsafe`. The rest forbids it.
+The program uses no crates. The TPM does the cryptography, and `/dev/tpmrm0` and `/dev/uhid` are files that the standard library reads and writes. To know which user is on the other end of the socket needs one call to the system, in one small file with `unsafe`. The rest refuses it.
 
 Two tools serve the tests only: `swtpm`, a TPM in software, and `libfuzzer-sys`, for fuzzing. The owner approved both by name on 29 December 2026.
 
@@ -142,4 +146,4 @@ Each step ends with tests, and the next one starts when it is green.
 7. The page in System Settings, and the end of a list when its account is removed.
 8. A real computer.
 
-Lean and Anneal come with the steps they belong to: that no signature leaves without a yes, that an entry never reaches another person, and that the readers never go past the end of what they were given.
+Lean and Anneal come with the steps they belong to: that no signature leaves without a yes, that an entry never reaches another person, that a list is erased only when its account is known to be gone, and that the readers never go past the end of what they were given.
