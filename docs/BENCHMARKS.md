@@ -17,5 +17,9 @@
 | Answer a sign-in | under 0.001 ms |
 | Answer with a new passkey | under 0.001 ms |
 | Say what it can do | under 0.001 ms |
+| Find a passkey among 1000 | 0.001 ms |
+| Read a list of 1000 | 1.0 ms |
+| Write a list of 1000 | 0.3 ms |
+| Keep a list of 1000 on the disk | 5.0 ms |
 
 Measured on a Ryzen AI 9 HX 370 on 29 December 2026, while other work ran on the computer. A real chip is slower; it was not measured. Making a key and signing both make the wrapping key again first.

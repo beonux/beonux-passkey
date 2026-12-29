@@ -59,7 +59,7 @@
 
 ## Install
 
-There is no program to install yet. This is the library of the first two steps, and [the design](docs/DESIGN.md) says what follows. The first Beonux release does not contain it.
+There is no program to install yet. This is the library of the first three steps, and [the design](docs/DESIGN.md) says what follows. The first Beonux release does not contain it.
 
 ```sh
 git clone --branch feat/v0.0.1 https://github.com/beonux/beonux-passkey.git
@@ -128,6 +128,7 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | Browser | Read requests, write answers | Tested without a browser |
 | Browser | Appear as a security key | Not built yet |
 | Person | Ask for the password or the fingerprint | Not built yet |
+| List | Keep the passkeys of each person apart | Tested with files |
 | List | See and remove passkeys in System Settings | Not built yet |
 
 ---
@@ -168,9 +169,13 @@ Every answer of the chip is read up to its end and never past it. A cut or stran
 
 What a browser sends is refused unless it is in the one form that CTAP allows. The name of a website may hold only the letters that browsers send, so nothing else reaches the person.
 
+### The list survives a power cut
+
+The passkeys of a person are written whole or not at all. The tests cut a write in the middle and fill the disk, and the old list is still there each time. A real power cut was not tried.
+
 ### Rules with a proof
 
-[Lean](proofs/PasskeyProofs/) shows on a model that reading stays inside the answer, that no number changes on its way into a signature, and that a message cut into packets arrives whole. [Anneal](proofs/anneal/) checks the compiled Rust of two decisions: whether an answer of the chip may be used, and whether a request is only a silent look.
+[Lean](proofs/PasskeyProofs/) shows on a model that reading stays inside the answer, that no number changes on its way into a signature, that a message cut into packets arrives whole, and that nobody reaches the list of another person. [Anneal](proofs/anneal/) checks the compiled Rust of three decisions: whether an answer of the chip may be used, whether a request is only a silent look, and which passkeys a website is offered.
 
 ---
 

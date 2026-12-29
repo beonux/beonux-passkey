@@ -47,7 +47,7 @@ bench:
 	@cargo bench --locked
 
 fuzz:
-	@for target in answer message packets; do \
+	@for target in answer list message packets; do \
 		cargo +nightly fuzz run $$target -- -max_total_time=20 -max_len=4000 || exit 1; \
 	done
 
@@ -58,6 +58,7 @@ lean:
 anneal:
 	@cargo anneal verify --request proofs/anneal/usable.json
 	@cargo anneal verify --request proofs/anneal/silent.json
+	@cargo anneal verify --request proofs/anneal/offered.json
 
 licences:
 	@reuse lint --quiet
