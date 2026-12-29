@@ -33,17 +33,24 @@ pub const REST: Duration = Duration::from_secs(2);
 
 const TO_CONTINUE: Duration = Duration::from_millis(500);
 const TO_CHOOSE: Duration = Duration::from_secs(30);
+const TO_REPEAT: Duration = Duration::from_secs(2);
 const TO_LOOK: Duration = Duration::from_secs(1);
 
 /// A request that waits for the person.
 struct Open {
-    number: u64,
-    channel: u32,
+    sent: Sent,
     person: Person,
     asking: Asking,
     wish: Wish,
     since: Instant,
     looked: Instant,
+}
+
+/// A request as it arrived.
+struct Sent {
+    number: u64,
+    channel: u32,
+    message: Vec<u8>,
 }
 
 /// The other accounts of the last sign-in.
@@ -61,6 +68,8 @@ pub struct Service {
     keys: Keys,
     open: Option<Open>,
     others: Option<Others>,
+    /// What the person said no to, and when.
+    refused: Option<(Sent, Instant)>,
     heard: Instant,
 }
 
@@ -74,6 +83,7 @@ impl Service {
             keys: Keys { tpm, store },
             open: None,
             others: None,
+            refused: None,
             heard: now,
         }
     }
@@ -93,7 +103,14 @@ impl Service {
                 number,
                 channel,
                 message,
-            }) => self.begin(number, channel, &message, now),
+            }) => {
+                let sent = Sent {
+                    number,
+                    channel,
+                    message,
+                };
+                self.begin(sent, now)
+            }
             Some(Task::Cancel { number }) => self.end(number, Err(Refusal::Cancelled)),
             Some(Task::Forget { .. }) => {
                 self.open = None;
@@ -109,6 +126,7 @@ impl Service {
         self.link = Link::default();
         self.open = None;
         self.others = None;
+        self.refused = None;
     }
 
     /// How long it can wait for the next packet or [`step`](Self::step).
@@ -139,11 +157,16 @@ impl Service {
                 self.link.waiting()
             }
             Ok(Some(())) => {
-                let number = open.number;
+                let number = open.sent.number;
                 let answer = self.fulfil(open, now);
                 self.end(number, answer)
             }
-            Err(refusal) => self.end(open.number, Err(refusal)),
+            Err(refusal) => {
+                let number = open.sent.number;
+                let denied = refusal == Refusal::OperationDenied;
+                self.refused = denied.then_some((open.sent, now));
+                self.end(number, Err(refusal))
+            }
         }
     }
 
@@ -154,13 +177,14 @@ impl Service {
     }
 
     /// Starts a request. Most are answered at once.
-    fn begin(&mut self, number: u64, channel: u32, message: &[u8], now: Instant) -> Vec<Packet> {
-        let others = self.others.take();
-        let answer = match Request::read(message) {
+    fn begin(&mut self, sent: Sent, now: Instant) -> Vec<Packet> {
+        let (others, number) = (self.others.take(), sent.number);
+        let answer = match Request::read(&sent.message) {
+            _ if self.repeats(&sent, now) => Err(Refusal::NotAllowed),
             Ok(Request::About) => Ok(answer::about()),
-            Ok(Request::Next) => self.next(others, channel, now),
-            Ok(Request::Make(made)) => self.ask(number, channel, Wish::Make(made), now),
-            Ok(Request::SignIn(asked)) => self.ask(number, channel, Wish::SignIn(asked), now),
+            Ok(Request::Next) => self.next(others, sent.channel, now),
+            Ok(Request::Make(made)) => self.ask(sent, Wish::Make(made), now),
+            Ok(Request::SignIn(asked)) => self.ask(sent, Wish::SignIn(asked), now),
             Err(refusal) => Err(refusal),
         };
         if self.open.is_some() {
@@ -169,14 +193,17 @@ impl Service {
         self.end(number, answer)
     }
 
+    /// Whether the person just said no to the same message. Firefox takes a no
+    /// for a finger that was not recognised, and sends it again at once.
+    fn repeats(&self, sent: &Sent, now: Instant) -> bool {
+        self.refused.as_ref().is_some_and(|(before, since)| {
+            let same = before.channel == sent.channel && before.message == sent.message;
+            same && now.duration_since(*since) <= TO_REPEAT
+        })
+    }
+
     /// Asks the person, unless the answer is known without them.
-    fn ask(
-        &mut self,
-        number: u64,
-        channel: u32,
-        wish: Wish,
-        now: Instant,
-    ) -> Result<Vec<u8>, Refusal> {
+    fn ask(&mut self, sent: Sent, wish: Wish, now: Instant) -> Result<Vec<u8>, Refusal> {
         let person = self.bus.person().map_err(failed)?;
         let person = person.ok_or(Refusal::NotAllowed)?;
         if let Some(answer) = self.keys.at_once(person.owner, &wish)? {
@@ -188,8 +215,7 @@ impl Service {
         };
         let asking = self.bus.ask(&person, question, website).map_err(failed)?;
         self.open = Some(Open {
-            number,
-            channel,
+            sent,
             person,
             asking,
             wish,
@@ -207,7 +233,7 @@ impl Service {
         };
         let (answer, rest) = self.keys.sign_in(open.person.owner, &asked)?;
         self.others = rest.map(|rest| Others {
-            channel: open.channel,
+            channel: open.sent.channel,
             person: open.person,
             rest,
             since: now,
