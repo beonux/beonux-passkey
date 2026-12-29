@@ -93,7 +93,7 @@ fn a_new_passkey_is_asked_for() {
 }
 
 #[test]
-fn a_new_passkey_without_the_optional_parts() {
+fn a_new_passkey_does_not_need_the_optional_parts() {
     let user = named(&[("id", Bytes(&[]))]);
     let Ok(Request::Make(asked)) = made(3, Some(user)) else {
         panic!("a right request");
@@ -308,7 +308,7 @@ fn wrong_requests_to_sign_in_are_refused() {
 }
 
 #[test]
-fn other_commands() {
+fn each_command_is_known_or_refused_by_its_error() {
     assert_eq!(Request::read(&[4]), Ok(Request::About));
     assert_eq!(Request::read(&[8]), Ok(Request::Next));
     assert_eq!(Request::read(&[7]), Err(Refusal::NotAllowed));

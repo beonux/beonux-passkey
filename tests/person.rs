@@ -30,7 +30,7 @@ fn wait_for(fake: &Fake) -> io::Result<bool> {
 }
 
 #[test]
-fn the_person_in_front_of_the_screen() {
+fn the_person_at_the_seat_is_found() {
     let fake = Fake::new("person");
     let session = "7".to_owned();
     let person = fake.bus.person().expect("an answer");
