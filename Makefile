@@ -47,7 +47,9 @@ bench:
 	@cargo bench --locked
 
 fuzz:
-	@cargo +nightly fuzz run answer -- -max_total_time=60 -max_len=4000
+	@for target in answer message packets; do \
+		cargo +nightly fuzz run $$target -- -max_total_time=20 -max_len=4000 || exit 1; \
+	done
 
 lean:
 	@! grep -rnwE 'sorry|admit|axiom|native_decide' proofs --include='*.lean' --exclude-dir=.lake
@@ -55,6 +57,7 @@ lean:
 
 anneal:
 	@cargo anneal verify --request proofs/anneal/usable.json
+	@cargo anneal verify --request proofs/anneal/silent.json
 
 licences:
 	@reuse lint --quiet

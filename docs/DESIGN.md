@@ -2,7 +2,7 @@
 
 A passkey replaces the password of a website with a key. Today a person on Beonux keeps that key on a security key or a phone. With beonux-passkey the computer keeps it, inside its security chip (TPM 2.0), and the person confirms each use with the password or the fingerprint of the computer.
 
-This page says what will be built. The first of the steps below exists; the others do not.
+This page says what will be built. The first two of the steps below exist; the others do not.
 
 ## What must hold
 
@@ -48,6 +48,14 @@ the part of Linux that asks a person for permission.
 ### The browser
 
 The service shows the kernel a security key, through `/dev/uhid`. Browsers then need no change. It speaks CTAP 2.0 with a check of the person built in, so the browser asks for no PIN.
+
+In three places it is stricter than CTAP, or different from it:
+
+- "Erase everything" is always refused. CTAP expects it within ten seconds after a USB key is plugged in, and here nothing is plugged in. System Settings removes passkeys.
+- The password or the fingerprint is asked for each time, also when the website would be content with a click.
+- The name of a website may hold only small letters, digits, dots and dashes, as browsers write it. Anything else is refused before it reaches the window.
+
+A browser may look whether a passkey is there without asking the person. That answer says that nobody was asked, so no website accepts it as a sign-in.
 
 ### The person
 
@@ -102,7 +110,7 @@ The [comparison](COMPARISON.md) says what is different here.
 Each step ends with tests, and the next one starts when it is green.
 
 1. The language of the TPM: make a key, load it, hash and sign, against `swtpm`. Built.
-2. The language of the browser: CBOR and CTAP HID, with fuzzing, for these read what others send.
+2. The language of the browser: CBOR, CTAP HID and the requests of CTAP 2.0, with fuzzing, for these read what others send. Built.
 3. The list of passkeys: written whole or not at all, one owner for each entry.
 4. The question through polkit, and the end of a request when the session changes.
 5. The service, with its own user and its limits in systemd.

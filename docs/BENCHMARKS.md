@@ -1,6 +1,6 @@
 # beonux-passkey · benchmarks
 
-`make bench` runs each step 99 times with `swtpm`, a TPM in software, and prints the middle one.
+`make bench` runs each step 99 times and prints the middle one. The first three use `swtpm`, a TPM in software.
 
 | Step | Time |
 | :--- | ---: |
@@ -9,5 +9,13 @@
 | Hash 200 bytes | 0.008 ms |
 | Read the point of a key | under 0.001 ms |
 | Write a signature in DER | under 0.001 ms |
+| Read CBOR that names 20 passkeys | 0.004 ms |
+| Write the same CBOR | under 0.001 ms |
+| Read a request to sign in, 20 passkeys | 0.005 ms |
+| Split an answer into packets | under 0.001 ms |
+| Join a request from packets | under 0.001 ms |
+| Answer a sign-in | under 0.001 ms |
+| Answer with a new passkey | under 0.001 ms |
+| Say what it can do | under 0.001 ms |
 
 Measured on a Ryzen AI 9 HX 370 on 29 December 2026, while other work ran on the computer. A real chip is slower; it was not measured. Making a key and signing both make the wrapping key again first.
