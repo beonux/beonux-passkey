@@ -10,7 +10,10 @@ mod common;
 use beonux_passkey::cbor::Value;
 use beonux_passkey::ctap::answer::{self, Account, NewKey, Person};
 use beonux_passkey::ctap::Request;
+use beonux_passkey::ctap::User;
 use beonux_passkey::hid::{Link, Packet, Task};
+use beonux_passkey::list::{List, Passkey, Store, MOST};
+use beonux_passkey::tpm::Key;
 use common::Swtpm;
 use std::hint::black_box;
 use std::time::Instant;
@@ -39,6 +42,7 @@ fn main() {
     time("read the point of a key", || key.point());
     time("write a signature in DER", || signature.der());
     messages();
+    lists();
 }
 
 /// A request to sign in that names twenty passkeys, about as long as they get.
@@ -96,4 +100,44 @@ fn messages() {
         answer::make(&answer::made(&[1; 32], NewKey { id, point }), &[9; 70])
     });
     time("say what it can do", answer::about);
+}
+
+/// The longest list that a person can have.
+fn longest() -> List {
+    let mut list = List::default();
+    for number in 0..MOST {
+        let mut id = [0; 32];
+        id[..8].copy_from_slice(&number.to_be_bytes());
+        let (name, display_name) = (Some("anna@example.org".to_owned()), None);
+        let (private, public) = (vec![1; 126], vec![2; 86]);
+        let new = Passkey {
+            id,
+            website: format!("{number}.example"),
+            user: User {
+                id: id.to_vec(),
+                name,
+                display_name,
+            },
+            key: Key { private, public },
+            discoverable: true,
+            made: 0,
+        };
+        list.add(new).expect("there is room");
+    }
+    list
+}
+
+fn lists() {
+    let list = longest();
+    let bytes = list.write();
+    let folder = std::env::temp_dir().join(format!("beonux-passkey-bench-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).expect("a folder");
+    let store = Store::open(folder.clone()).expect("the folder is there");
+    time("find a passkey among 1000", || {
+        list.find("7.example", &[]).len()
+    });
+    time("read a list of 1000", || List::read(&bytes));
+    time("write a list of 1000", || list.write());
+    time("keep a list of 1000 on the disk", || store.write(7, &list));
+    let _ = std::fs::remove_dir_all(&folder);
 }

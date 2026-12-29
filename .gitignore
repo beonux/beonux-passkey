@@ -8,6 +8,7 @@ fuzz/coverage/
 fuzz/corpus/*/*
 !fuzz/corpus/answer/key
 !fuzz/corpus/answer/signature
+!fuzz/corpus/list/one
 !fuzz/corpus/message/make
 !fuzz/corpus/message/sign-in
 !fuzz/corpus/packets/hello

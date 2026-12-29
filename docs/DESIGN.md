@@ -2,7 +2,7 @@
 
 A passkey replaces the password of a website with a key. Today a person on Beonux keeps that key on a security key or a phone. With beonux-passkey the computer keeps it, inside its security chip (TPM 2.0), and the person confirms each use with the password or the fingerprint of the computer.
 
-This page says what will be built. The first two of the steps below exist; the others do not.
+This page says what will be built. The first three of the steps below exist; the others do not.
 
 ## What must hold
 
@@ -73,6 +73,14 @@ Each passkey is one P-256 key, made in the TPM. The TPM hands back the private p
 
 Keys are not tied to the version of the system, so an update does not lose them.
 
+### The list
+
+Each person has one file, named after the number of their account. The list is written to a second file, brought to the disk, and then put in the place of the first. After a power cut the file holds the old list or the new one. A damaged file is an error and never counts as an empty list, for the next passkey would then erase the others.
+
+A person can have 1000 passkeys. A new one for the same website and account takes the place of the old one, as CTAP asks.
+
+Linux may give the number of a removed account to a new one. The service must therefore erase the list when an account is removed.
+
 ### Seeing and removing
 
 System Settings lists the passkeys of the person and removes them, through a local socket that knows which user is asking. The browser cannot erase them: the command for that is refused.
@@ -111,7 +119,7 @@ Each step ends with tests, and the next one starts when it is green.
 
 1. The language of the TPM: make a key, load it, hash and sign, against `swtpm`. Built.
 2. The language of the browser: CBOR, CTAP HID and the requests of CTAP 2.0, with fuzzing, for these read what others send. Built.
-3. The list of passkeys: written whole or not at all, one owner for each entry.
+3. The list of passkeys: written whole or not at all, one owner for each entry. Built.
 4. The question through polkit, and the end of a request when the session changes.
 5. The service, with its own user and its limits in systemd.
 6. Chrome and Firefox in a test machine with a TPM, and the window with a name of 253 characters.
