@@ -181,7 +181,7 @@ The passkeys of a person are written whole or not at all. The tests cut a write 
 
 ### Rules with a proof
 
-[Lean](proofs/PasskeyProofs/) shows on a model that nothing is signed as confirmed without a yes, that reading stays inside the answer, that no number changes on its way into a signature, that a message cut into packets arrives whole, and that nobody reaches the list of another person. [Anneal](proofs/anneal/) checks the compiled Rust of five decisions: whether an answer of the chip may be used, whether a request is only a silent look, which passkeys a website is offered, what counts as a yes of the person, and when the next account may follow without a new question.
+[Lean](proofs/PasskeyProofs/) shows on a model that nothing is signed as confirmed without a yes, that requests from before a change of the person are never served, that reading stays inside the answer, that no number changes on its way into a signature, that a message cut into packets arrives whole, and that nobody reaches the list of another person. [Anneal](proofs/anneal/) checks the compiled Rust of five decisions: whether an answer of the chip may be used, whether a request is only a silent look, which passkeys a website is offered, what counts as a yes of the person, and when the next account may follow without a new question.
 
 ---
 

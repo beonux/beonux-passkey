@@ -89,7 +89,9 @@ Linux may give the number of a removed account to a new one. The service must th
 
 ### The service
 
-`data/` holds what the system needs: the user, the rights on `/dev/uhid`, the unit for systemd and the rule for polkit. The unit takes away everything but the two devices, the system bus and one folder. The program gets the three paths from the unit and opens nothing without them, so that nobody opens a real TPM by accident.
+`data/` holds what the system needs: the user, the rights on `/dev/uhid`, the unit for systemd and the rule for polkit. The unit takes away everything but the two devices, the system bus and one folder. The program gets its paths from the unit and opens nothing without them, so that nobody opens a real TPM by accident.
+
+Linux lets only the person in front of the screen open the security key. A program that has it open keeps it, though, also when another person comes to the screen. So with each such change the key goes away, and a new one appears. Requests that were still on the way are thrown away. In a test machine, a program of the first person could look for passkeys of the second one before this was built, and cannot now.
 
 One thread reads from Linux, for the standard library cannot wait for a file and a clock at once. When a device is gone the program ends, and systemd starts it again. The journal says what broke, and names no website and no account.
 
@@ -133,7 +135,7 @@ Each step ends with tests, and the next one starts when it is green.
 2. The language of the browser: CBOR, CTAP HID and the requests of CTAP 2.0, with fuzzing, for these read what others send. Built.
 3. The list of passkeys: written whole or not at all, one owner for each entry. Built.
 4. The question through polkit, and the end of a request when the session changes. Built, and tried in a test machine with Beonux: yes, cancel, no answer, a second question at once, another screen, and a name of 253 characters.
-5. The service, with its own user and its limits in systemd. Built, and tried in a test machine with Beonux and a TPM in software: a new passkey, a sign-in, a second account, a silent look, a cancelled request and a browser that closes. OpenSSL accepted the signatures. A small script stood in for the browser.
+5. The service, with its own user and its limits in systemd. Built, and tried in a test machine with Beonux and a TPM in software: a new passkey, a sign-in, a second account, a silent look, a cancelled request, a browser that closes, and a second person who comes to the screen. OpenSSL accepted the signatures. A small script stood in for the browser.
 6. Chrome and Firefox in a test machine with a TPM, and the window with a name of 253 characters.
 7. The page in System Settings, and the end of a list when its account is removed.
 8. A real computer.

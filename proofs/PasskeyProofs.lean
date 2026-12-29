@@ -7,3 +7,4 @@ import PasskeyProofs.Cbor
 import PasskeyProofs.Packets
 import PasskeyProofs.List
 import PasskeyProofs.Service
+import PasskeyProofs.Shown

@@ -9,4 +9,4 @@ All notable changes to this project will be documented in this file.
 - Add the language of the browser: packets, CBOR and the requests of CTAP 2.0.
 - Add the list of passkeys, one file for each person.
 - Add the question to the person, through polkit.
-- Add the service, with its user and its limits in systemd.
+- Add the service, with its user and its limits in systemd. Each person at the screen gets a new security key.

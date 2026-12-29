@@ -6,11 +6,11 @@ Description=Passkeys kept on this computer
 Documentation=https://github.com/beonux/beonux-passkey
 # Without a TPM there is nothing to keep them with.
 ConditionPathExists=/dev/tpmrm0
-Wants=modprobe@uhid.service
-After=modprobe@uhid.service tpm2.target dbus.socket
+Wants=modprobe@uhid.service systemd-logind.service
+After=modprobe@uhid.service systemd-logind.service tpm2.target dbus.socket
 
 [Service]
-ExecStart=/usr/lib/beonux/beonux-passkeyd /dev/uhid /dev/tpmrm0 ${STATE_DIRECTORY}
+ExecStart=/usr/lib/beonux/beonux-passkeyd /dev/uhid /dev/tpmrm0 /run/systemd/seats/seat0 ${STATE_DIRECTORY}
 Restart=on-failure
 RestartSec=2
 

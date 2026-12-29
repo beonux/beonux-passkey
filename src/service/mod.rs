@@ -28,6 +28,9 @@ pub const TO_ANSWER: Duration = Duration::from_secs(60);
 /// How often the service must be woken while something is open.
 pub const STEP: Duration = Duration::from_millis(100);
 
+/// How often it looks who is in front of the screen while nothing is open.
+pub const REST: Duration = Duration::from_secs(2);
+
 const TO_CONTINUE: Duration = Duration::from_millis(500);
 const TO_CHOOSE: Duration = Duration::from_secs(30);
 const TO_LOOK: Duration = Duration::from_secs(1);
@@ -108,7 +111,18 @@ impl Service {
         self.others = None;
     }
 
-    /// Must be called every [`STEP`]. Gives the packets to send.
+    /// How long it can wait for the next packet or [`step`](Self::step).
+    #[must_use]
+    pub fn rest(&self) -> Duration {
+        let busy = self.open.is_some() || self.link.arrived() > 0;
+        if busy {
+            STEP
+        } else {
+            REST
+        }
+    }
+
+    /// Must be called after each [`rest`](Self::rest). Gives the packets to send.
     pub fn step(&mut self, now: Instant) -> Vec<Packet> {
         if now.duration_since(self.heard) > TO_CONTINUE {
             let stopped = self.link.expire();
