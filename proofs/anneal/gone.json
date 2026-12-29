@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "compilation": {"source_root": "../../src/list", "crate_root": "gone.rs", "crate_name": "gone", "edition": "2021", "source_files": ["gone.rs"]},
+  "scope": {"kind": "selected_unit", "roots": ["gone"]},
+  "proof": {"source_root": "gone", "sources": [
+    {"module": "Spec", "path": "Spec.lean", "role": "specification"},
+    {"module": "Proof", "path": "Proof.lean", "role": "proof"}]}
+}

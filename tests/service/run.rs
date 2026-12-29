@@ -4,26 +4,27 @@
 //! The loop around the service, and the program. Two sockets stand in for
 //! `/dev/uhid`: one message is one datagram, as one read is there.
 
+use crate::accounts::accounts;
 use crate::desk::Desk;
-use beonux_passkey::person::Seat;
-use beonux_passkey::service::{run, uhid};
+use beonux_passkey::service::{run, uhid, Around};
+use beonux_passkey::watch::Watch;
 use std::io::{self, ErrorKind};
-use std::os::unix::net::UnixDatagram;
+use std::os::unix::net::{UnixDatagram, UnixListener};
 use std::path::PathBuf;
 use std::process::Command;
 use std::time::{Duration, Instant};
 use std::{env, fs, process, thread};
 
 /// Linux, as the service sees it.
-struct Linux(UnixDatagram);
+pub struct Linux(UnixDatagram);
 
 impl Linux {
-    fn send(&self, kind: u32, rest: &[u8]) {
+    pub fn send(&self, kind: u32, rest: &[u8]) {
         let message = [&kind.to_ne_bytes()[..], rest].concat();
         self.0.send(&message).expect("the service listens");
     }
 
-    fn heard(&self) -> Vec<u8> {
+    pub fn heard(&self) -> Vec<u8> {
         let mut space = [0; 5000];
         let count = self.0.recv(&mut space).expect("the service speaks");
         space[..count].to_vec()
@@ -31,26 +32,40 @@ impl Linux {
 }
 
 /// A file of logind that a test can change.
-fn seat(name: &str) -> PathBuf {
+pub fn seat(name: &str) -> PathBuf {
     env::temp_dir().join(format!("beonux-passkey-{}-seat-{name}", process::id()))
 }
 
+/// The socket of the page.
+pub fn page(name: &str) -> PathBuf {
+    env::temp_dir().join(format!("beonux-passkey-{}-page-{name}", process::id()))
+}
+
 /// Runs a service until it ends; `most` messages reach Linux.
-fn serve(name: &'static str, most: usize) -> (Linux, thread::JoinHandle<io::Result<()>>) {
+pub fn serve(name: &'static str, most: usize) -> (Linux, thread::JoinHandle<io::Result<()>>) {
     let (linux, service) = UnixDatagram::pair().expect("two sockets");
     let time = Some(Duration::from_secs(20));
     linux.set_read_timeout(time).expect("a time limit");
     fs::write(seat(name), "1").expect("a file");
     let hears = service.try_clone().expect("another handle");
+    let listener = UnixListener::bind(page(name)).expect("a socket");
     let running = thread::spawn(move || {
         let desk = Desk::new(name);
+        let passwd = desk.fake.folder.join("passwd");
         let mut left = most;
         let hear = Box::new(move |space: &mut [u8]| hears.recv(space));
-        let seat = Seat::at(seat(name)).expect("the file is there");
-        run(desk.service, seat, hear, &mut |message| {
+        let around = Around {
+            hear,
+            page: listener,
+            seat: Watch::new(seat(name)),
+            accounts: Watch::new(passwd),
+        };
+        let ended = run(desk.service, around, &mut |message| {
             left = left.checked_sub(1).ok_or(ErrorKind::WriteZero)?;
             service.send(message).map(drop)
-        })
+        });
+        let _ = fs::remove_file(page(name));
+        ended
     });
     (Linux(linux), running)
 }
@@ -180,24 +195,31 @@ fn a_device_that_takes_nothing_ends_the_service() {
 fn the_program_says_what_it_cannot_open() {
     let folder = env::temp_dir().join(format!("beonux-passkey-{}-program", process::id()));
     fs::create_dir_all(&folder).expect("a folder");
+    let passwd = accounts(&folder, &[]).display().to_string();
+    let socket = folder.join("page.sock").display().to_string();
     let folder = folder.display().to_string();
-    let run = |given: [&str; 4]| {
+    let run = |given: [&str; 6]| {
         let program = env!("CARGO_BIN_EXE_beonux-passkeyd");
         let out = Command::new(program).args(given).output();
         let out = out.expect("the program runs");
         assert!(!out.status.success());
+        let _ = fs::remove_file(&socket);
         String::from_utf8(out.stderr).expect("a text")
     };
     // `/dev/null` takes everything and has nothing to say: a device that goes.
-    assert!(run(["/dev/null", "/dev/null", "/dev/null", &folder]).contains("BrokenPipe"));
-    for missing in 0..4 {
-        let mut given = ["/dev/null", "/dev/null", "/dev/null", &folder];
+    let null = "/dev/null";
+    let right = [null, null, null, &passwd, &socket, &folder];
+    assert!(run(right).contains("BrokenPipe"));
+    // The list of accounts may be missing for a moment: nobody is served then.
+    for missing in [0, 1, 2, 4, 5] {
+        let mut given = right;
         given[missing] = "/dev/null/nothing";
         assert!(run(given).contains("NotADirectory"));
     }
-    assert!(run([&folder; 4]).contains("IsADirectory"));
+    assert!(run([&folder; 6]).contains("IsADirectory"));
     let program = Command::new(env!("CARGO_BIN_EXE_beonux-passkeyd")).output();
     let said = program.expect("the program runs").stderr;
-    assert!(String::from_utf8_lossy(&said).contains("needs UHID TPM SEAT FOLDER"));
+    let needs = "needs UHID TPM SEAT PASSWD SOCKET FOLDER";
+    assert!(String::from_utf8_lossy(&said).contains(needs));
     fs::remove_dir_all(&folder).expect("the folder");
 }

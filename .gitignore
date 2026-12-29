@@ -14,3 +14,5 @@ fuzz/corpus/*/*
 !fuzz/corpus/message/make
 !fuzz/corpus/message/sign-in
 !fuzz/corpus/packets/hello
+!fuzz/corpus/page/one
+!fuzz/corpus/page/remove

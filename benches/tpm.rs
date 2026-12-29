@@ -4,6 +4,8 @@
 //! How long each step takes. The first four use `swtpm`, a TPM in software; a
 //! real chip is much slower, and `make bench` shows what this program adds.
 
+#[path = "../tests/accounts/mod.rs"]
+mod accounts;
 #[path = "../tests/bus/mod.rs"]
 mod bus;
 #[path = "../tests/common/mod.rs"]
@@ -14,11 +16,14 @@ use beonux_passkey::ctap::answer::{self, Account, NewKey, Person};
 use beonux_passkey::ctap::Request;
 use beonux_passkey::ctap::User;
 use beonux_passkey::hid::{Link, Packet, Task};
-use beonux_passkey::list::{List, Passkey, Store, MOST};
+use beonux_passkey::list::{Accounts, Kept, List, Passkey, Store, MOST};
+use beonux_passkey::page::{words, Order};
 use beonux_passkey::service::{uhid, Service};
 use beonux_passkey::tpm::{Key, Tpm};
 use common::Swtpm;
 use std::hint::black_box;
+use std::sync::mpsc::channel;
+use std::sync::Arc;
 use std::time::Instant;
 
 fn time<T>(name: &str, mut step: impl FnMut() -> T) {
@@ -136,13 +141,21 @@ fn lists() {
     let bytes = list.write();
     let folder = std::env::temp_dir().join(format!("beonux-passkey-bench-{}", std::process::id()));
     std::fs::create_dir_all(&folder).expect("a folder");
-    let store = Store::open(folder.clone()).expect("the folder is there");
+    let people = Accounts::at(accounts::accounts(&folder, &[7]));
+    let store = Store::open(folder.clone(), people).expect("the folder is there");
+    let kept = Kept::Own(list.clone());
     time("find a passkey among 1000", || {
         list.find("7.example", &[]).len()
     });
     time("read a list of 1000", || List::read(&bytes));
     time("write a list of 1000", || list.write());
     time("keep a list of 1000 on the disk", || store.write(7, &list));
+    time("read a list of 1000 from the disk", || store.read(7));
+    time("look for accounts that are gone", || store.tidy());
+    time("read a request of the page", || {
+        words::Request::read(b"erase earlier\n")
+    });
+    time("list 1000 passkeys for the page", || words::answer(&kept));
     let _ = std::fs::remove_dir_all(&folder);
 }
 
@@ -150,8 +163,9 @@ fn lists() {
 /// time is that of the person.
 fn service(tpm: Tpm) {
     let fake = bus::Fake::new("bench");
-    let store = Store::open(fake.folder.clone()).expect("the folder is there");
-    let mut service = Service::new(tpm, store, fake.bus.clone(), Instant::now());
+    let people = Accounts::at(accounts::accounts(&fake.folder, &[]));
+    let store = Store::open(fake.folder.clone(), people).expect("the folder is there");
+    let mut service = Service::new(tpm, Arc::new(store), fake.bus.clone(), Instant::now());
     let mut hello = [0xFF; 64];
     hello[4..7].copy_from_slice(&[0x86, 0, 8]);
     service.packet(&hello, Instant::now());
@@ -165,4 +179,16 @@ fn service(tpm: Tpm) {
         service.packet(&about, Instant::now())
     });
     time("serve one step of waiting", || service.step(Instant::now()));
+    time("refuse an order of the page", || {
+        let ((answer, answers), left) = (channel(), Arc::default());
+        let (owner, wanted) = (1001, words::Wanted::Erase);
+        let order = Order {
+            owner,
+            wanted,
+            answer,
+            left,
+        };
+        service.order(order, Instant::now());
+        answers.try_recv()
+    });
 }

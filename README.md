@@ -130,7 +130,8 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | Person | Ask for the password | Tried in a test machine |
 | Person | Ask for the fingerprint | Not tried yet |
 | List | Keep the passkeys of each person apart | Tested with files |
-| List | See and remove passkeys in System Settings | Not built yet |
+| List | List and remove passkeys through a local socket | Tested with files |
+| List | The page in System Settings | Not built yet |
 
 ---
 
@@ -172,15 +173,19 @@ What a browser sends is refused unless it is in the one form that CTAP allows. T
 
 ### A service with little power
 
-The service has a user of its own and no rights of the administrator. systemd leaves it two devices, the system bus and one folder. It has no network and does not see the files of any person.
+The service has a user of its own and no rights of the administrator. systemd leaves it two devices, the system bus, one folder and one local socket. It has no network. Of the home folders it looks only when they were made.
 
 ### The list survives a power cut
 
 The passkeys of a person are written whole or not at all. The tests cut a write in the middle and fill the disk, and the old list is still there each time. A real power cut was not tried.
 
+### The passkeys of an account end with it
+
+Linux gives the number of a removed account to a new one. The list is erased when its account is gone, and a list from an earlier account waits for the decision of an administrator. Nothing is erased when the list of accounts is cut or a home folder is missing.
+
 ### Rules with a proof
 
-[Lean](proofs/PasskeyProofs/) shows on a model that nothing is signed as confirmed without a yes, that requests from before a change of the person are never served, that reading stays inside the answer, that no number changes on its way into a signature, that a message cut into packets arrives whole, and that nobody reaches the list of another person. [Anneal](proofs/anneal/) checks the compiled Rust of five decisions: whether an answer of the chip may be used, whether a request is only a silent look, which passkeys a website is offered, what counts as a yes of the person, and when the next account may follow without a new question.
+[Lean](proofs/PasskeyProofs/) shows on a model that nothing is signed as confirmed without a yes, that requests from before a change of the person are never served, that reading stays inside the answer, that no number changes on its way into a signature, that a message cut into packets arrives whole, that nobody reaches the list of another person, and that a list is erased only when its account is known to be gone or an administrator said so. [Anneal](proofs/anneal/) checks the compiled Rust of six decisions: whether an answer of the chip may be used, whether a request is only a silent look, which passkeys a website is offered, what counts as a yes of the person, when the next account may follow without a new question, and when an account counts as gone.
 
 ---
 
@@ -227,13 +232,14 @@ make coverage
 
 ## Security
 
-The code forbids `unsafe`. The library opens nothing by itself, and the program opens only the devices and the folder that it is given. [The design](docs/DESIGN.md#what-it-does-not-protect-from) says what passkeys on a computer do not protect from. Use the [security policy](SECURITY.md) for vulnerability reports.
+One small file uses `unsafe`, to ask Linux which account is at the other end of the socket. The rest refuses it. The library opens nothing by itself, and the program opens only the devices and the folder that it is given. [The design](docs/DESIGN.md#what-it-does-not-protect-from) says what passkeys on a computer do not protect from. Use the [security policy](SECURITY.md) for vulnerability reports.
 
 ---
 
 ## Documentation
 
 - [The design](docs/DESIGN.md)
+- [The socket for System Settings](docs/PAGE.md)
 - [Benchmarks](docs/BENCHMARKS.md)
 - [How to contribute](CONTRIBUTING.md)
 - [Beonux organisation](https://github.com/beonux)

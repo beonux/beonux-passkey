@@ -3,10 +3,13 @@
 
 //! The passkeys of one person.
 
+mod accounts;
+mod gone;
 mod offered;
 mod store;
 
-pub use store::Store;
+pub use accounts::Accounts;
+pub use store::{Kept, Store};
 
 use crate::cbor::Value;
 use crate::ctap::User;

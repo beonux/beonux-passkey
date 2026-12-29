@@ -5,9 +5,10 @@
 
 use crate::ctap::answer::{self, Account, NewKey, Person};
 use crate::ctap::{Made, Refusal, SignIn};
-use crate::list::{Passkey, Store};
+use crate::list::{Kept, List, Passkey, Store};
 use crate::tpm::{self, Key, Tpm};
 use std::io;
+use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// What a browser wants a yes for.
@@ -30,7 +31,7 @@ pub struct Keys {
     /// Makes keys and signs.
     pub tpm: Tpm,
     /// Keeps them.
-    pub store: Store,
+    pub store: Arc<Store>,
 }
 
 /// Why a wish was not fulfilled.
@@ -73,10 +74,11 @@ impl From<Failed> for Refusal {
 
 impl Keys {
     /// The answer that needs no person: there is no passkey for the website,
-    /// or the browser only looks whether there is one.
+    /// the browser only looks whether there is one, or no new one can be kept.
     pub fn at_once(&mut self, owner: u32, wish: &Wish) -> Result<Option<Vec<u8>>, Failed> {
-        let Wish::SignIn(asked) = wish else {
-            return Ok(None);
+        let asked = match wish {
+            Wish::Make(_) => return self.own(owner).map(|_| None),
+            Wish::SignIn(asked) => asked,
         };
         let passkeys = self.found(owner, asked)?;
         if !asked.silent {
@@ -89,7 +91,7 @@ impl Keys {
 
     /// Makes a passkey and keeps it.
     pub fn make(&mut self, owner: u32, made: Made) -> Result<Vec<u8>, Failed> {
-        let mut list = self.store.read(owner)?;
+        let mut list = self.own(owner)?;
         if list.knows(&made.website, &made.exclude) {
             return Err(Refusal::CredentialExcluded.into());
         }
@@ -159,9 +161,21 @@ impl Keys {
         Ok(signed.answer(&next, true, None, Person::Verified))
     }
 
+    /// The list to add to. There is none while the passkeys of an earlier
+    /// account wait for a decision.
+    fn own(&self, owner: u32) -> Result<List, Failed> {
+        match self.store.read(owner)? {
+            Kept::Own(list) => Ok(list),
+            Kept::Earlier => Err(Refusal::NotAllowed.into()),
+        }
+    }
+
     /// One passkey or more.
     fn found(&self, owner: u32, asked: &SignIn) -> Result<Vec<Passkey>, Failed> {
-        let list = self.store.read(owner)?;
+        let list = match self.store.read(owner)? {
+            Kept::Own(list) => list,
+            Kept::Earlier => return Err(Refusal::NoCredentials.into()),
+        };
         let found = list.find(&asked.website, &asked.allow);
         if found.is_empty() {
             return Err(Refusal::NoCredentials.into());

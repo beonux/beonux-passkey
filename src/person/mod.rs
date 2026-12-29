@@ -8,9 +8,6 @@
 //! program needs no library for D-Bus and sees no password.
 
 mod confirmed;
-mod seat;
-
-pub use seat::Seat;
 
 use confirmed::confirmed;
 use std::io::{self, ErrorKind, Read};
@@ -33,6 +30,12 @@ pub enum Question {
     Make,
     /// "Sign in to this website?"
     SignIn,
+    /// "Remove the passkey for this website?"
+    Remove,
+    /// "Use the passkeys of an earlier account?", for an administrator.
+    Adopt,
+    /// "Erase the passkeys of an earlier account?", for an administrator.
+    Erase,
 }
 
 impl Question {
@@ -41,6 +44,9 @@ impl Question {
         match self {
             Self::Make => "org.beonux.passkey.make",
             Self::SignIn => "org.beonux.passkey.sign-in",
+            Self::Remove => "org.beonux.passkey.remove",
+            Self::Adopt => "org.beonux.passkey.adopt",
+            Self::Erase => "org.beonux.passkey.erase",
         }
     }
 }

@@ -7,24 +7,28 @@
 //! [`Service`] gets the time from outside and opens no device, so each case
 //! can be tested. [`run`] is the loop around it.
 
+mod asked;
 mod follows;
 mod keys;
 mod run;
 pub mod uhid;
+mod visit;
 
-pub use run::run;
+pub use asked::TO_ANSWER;
+pub use run::{run, Around};
 
 use crate::ctap::{answer, Refusal, Request};
 use crate::hid::{Link, Packet, Task};
 use crate::list::Store;
-use crate::person::{Asking, Bus, Person, Question};
+use crate::person::{Bus, Person, Question};
 use crate::tpm::Tpm;
+use asked::{Asked, Said};
 use follows::follows;
 use keys::{Failed, Keys, Rest, Wish};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
+use visit::Visit;
 
-/// How long the person has to answer.
-pub const TO_ANSWER: Duration = Duration::from_secs(60);
 /// How often the service must be woken while something is open.
 pub const STEP: Duration = Duration::from_millis(100);
 
@@ -34,16 +38,12 @@ pub const REST: Duration = Duration::from_secs(2);
 const TO_CONTINUE: Duration = Duration::from_millis(500);
 const TO_CHOOSE: Duration = Duration::from_secs(30);
 const TO_REPEAT: Duration = Duration::from_secs(2);
-const TO_LOOK: Duration = Duration::from_secs(1);
 
 /// A request that waits for the person.
 struct Open {
     sent: Sent,
-    person: Person,
-    asking: Asking,
+    asked: Asked,
     wish: Wish,
-    since: Instant,
-    looked: Instant,
 }
 
 /// A request as it arrived.
@@ -67,6 +67,7 @@ pub struct Service {
     bus: Bus,
     keys: Keys,
     open: Option<Open>,
+    visit: Option<Visit>,
     others: Option<Others>,
     /// What the person said no to, and when.
     refused: Option<(Sent, Instant)>,
@@ -76,16 +77,23 @@ pub struct Service {
 impl Service {
     /// Uses these three; nothing is asked of them yet.
     #[must_use]
-    pub fn new(tpm: Tpm, store: Store, bus: Bus, now: Instant) -> Self {
+    pub fn new(tpm: Tpm, store: Arc<Store>, bus: Bus, now: Instant) -> Self {
         Self {
             link: Link::default(),
             bus,
             keys: Keys { tpm, store },
             open: None,
+            visit: None,
             others: None,
             refused: None,
             heard: now,
         }
+    }
+
+    /// The lists that it keeps.
+    #[must_use]
+    pub fn store(&self) -> Arc<Store> {
+        Arc::clone(&self.keys.store)
     }
 
     /// Takes a packet of a program, and gives the packets to send back.
@@ -132,7 +140,7 @@ impl Service {
     /// How long it can wait for the next packet or [`step`](Self::step).
     #[must_use]
     pub fn rest(&self) -> Duration {
-        let busy = self.open.is_some() || self.link.arrived() > 0;
+        let busy = self.open.is_some() || self.visit.is_some() || self.link.arrived() > 0;
         if busy {
             STEP
         } else {
@@ -151,23 +159,22 @@ impl Service {
         let Some(mut open) = self.open.take() else {
             return Vec::new();
         };
-        match open.look(&self.bus, now) {
-            Ok(None) => {
+        let number = open.sent.number;
+        let said = open.asked.look(&self.bus, now);
+        let answer = match said.map_err(failed) {
+            Ok(Said::Nothing) => {
                 self.open = Some(open);
-                self.link.waiting()
+                return self.link.waiting();
             }
-            Ok(Some(())) => {
-                let number = open.sent.number;
-                let answer = self.fulfil(open, now);
-                self.end(number, answer)
+            Ok(Said::Yes) => self.fulfil(open, now),
+            Ok(Said::No | Said::Left) => {
+                self.refused = Some((open.sent, now));
+                Err(Refusal::OperationDenied)
             }
-            Err(refusal) => {
-                let number = open.sent.number;
-                let denied = refusal == Refusal::OperationDenied;
-                self.refused = denied.then_some((open.sent, now));
-                self.end(number, Err(refusal))
-            }
-        }
+            Ok(Said::Late) => Err(Refusal::UserActionTimeout),
+            Err(refusal) => Err(refusal),
+        };
+        self.end(number, answer)
     }
 
     fn end(&mut self, number: u64, answer: Result<Vec<u8>, Refusal>) -> Vec<Packet> {
@@ -209,32 +216,30 @@ impl Service {
         if let Some(answer) = self.keys.at_once(person.owner, &wish)? {
             return Ok(answer);
         }
-        let (question, website) = match &wish {
-            Wish::Make(made) => (Question::Make, &made.website),
-            Wish::SignIn(asked) => (Question::SignIn, &asked.website),
+        // One question at a time: the person must know what a yes is for.
+        if self.visit.is_some() {
+            return Err(Refusal::NotAllowed);
+        }
+        let question = match &wish {
+            Wish::Make(made) => (Question::Make, &*made.website),
+            Wish::SignIn(asked) => (Question::SignIn, &*asked.website),
         };
-        let asking = self.bus.ask(&person, question, website).map_err(failed)?;
-        self.open = Some(Open {
-            sent,
-            person,
-            asking,
-            wish,
-            since: now,
-            looked: now,
-        });
+        let asked = Asked::new(&self.bus, person, question, now).map_err(failed)?;
+        self.open = Some(Open { sent, asked, wish });
         Ok(Vec::new())
     }
 
     /// Does what the person said yes to.
     fn fulfil(&mut self, open: Open, now: Instant) -> Result<Vec<u8>, Refusal> {
+        let person = open.asked.person;
         let asked = match open.wish {
-            Wish::Make(made) => return Ok(self.keys.make(open.person.owner, made)?),
+            Wish::Make(made) => return Ok(self.keys.make(person.owner, made)?),
             Wish::SignIn(asked) => asked,
         };
-        let (answer, rest) = self.keys.sign_in(open.person.owner, &asked)?;
+        let (answer, rest) = self.keys.sign_in(person.owner, &asked)?;
         self.others = rest.map(|rest| Others {
             channel: open.sent.channel,
-            person: open.person,
+            person,
             rest,
             since: now,
         });
@@ -259,27 +264,6 @@ impl Service {
         others.since = now;
         self.others = Some(others);
         Ok(answer)
-    }
-}
-
-impl Open {
-    /// Looks whether the person has answered. `None` means: not yet.
-    fn look(&mut self, bus: &Bus, now: Instant) -> Result<Option<()>, Refusal> {
-        match self.asking.answer(bus).map_err(failed)? {
-            Some(true) => return Ok(Some(())),
-            Some(false) => return Err(Refusal::OperationDenied),
-            None => {}
-        }
-        if now.duration_since(self.since) > TO_ANSWER {
-            return Err(Refusal::UserActionTimeout);
-        }
-        if now.duration_since(self.looked) > TO_LOOK {
-            self.looked = now;
-            if !self.asking.present(bus).map_err(failed)? {
-                return Err(Refusal::OperationDenied);
-            }
-        }
-        Ok(None)
     }
 }
 

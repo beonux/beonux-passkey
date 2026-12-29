@@ -10,7 +10,7 @@ Wants=modprobe@uhid.service systemd-logind.service
 After=modprobe@uhid.service systemd-logind.service tpm2.target dbus.socket
 
 [Service]
-ExecStart=/usr/lib/beonux/beonux-passkeyd /dev/uhid /dev/tpmrm0 /run/systemd/seats/seat0 ${STATE_DIRECTORY}
+ExecStart=/usr/lib/beonux/beonux-passkeyd /dev/uhid /dev/tpmrm0 /run/systemd/seats/seat0 /etc/passwd ${RUNTIME_DIRECTORY}/page.sock ${STATE_DIRECTORY}
 Restart=on-failure
 RestartSec=2
 
@@ -18,6 +18,9 @@ User=beonux-passkey
 SupplementaryGroups=tss
 StateDirectory=beonux-passkey
 StateDirectoryMode=0700
+# The page in System Settings connects here.
+RuntimeDirectory=beonux-passkey
+RuntimeDirectoryMode=0755
 UMask=0077
 
 # Two devices, the system bus, its own folder, and nothing else.
@@ -28,7 +31,8 @@ PrivateNetwork=yes
 RestrictAddressFamilies=AF_UNIX
 IPAddressDeny=any
 ProtectSystem=strict
-ProtectHome=yes
+# It looks when a home folder was made, and nothing more.
+ProtectHome=read-only
 PrivateTmp=yes
 ProtectProc=invisible
 ProcSubset=pid
@@ -56,7 +60,7 @@ SystemCallFilter=~@privileged @resources
 # No secret in a memory dump.
 LimitCORE=0
 MemoryMax=64M
-TasksMax=16
+TasksMax=32
 
 [Install]
 WantedBy=multi-user.target

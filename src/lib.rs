@@ -23,6 +23,8 @@ pub mod cbor;
 pub mod ctap;
 pub mod hid;
 pub mod list;
+pub mod page;
 pub mod person;
 pub mod service;
 pub mod tpm;
+pub mod watch;
