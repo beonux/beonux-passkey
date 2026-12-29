@@ -214,7 +214,7 @@ fn a_program_that_begins_again_gets_no_old_answer() {
 }
 
 #[test]
-fn waiting_and_giving_up() {
+fn a_busy_link_says_so_and_gives_up_half_a_message() {
     let mut link = Link::default();
     let channel = open(&mut link);
     assert!(link.waiting().is_empty() && link.expire().is_empty());
