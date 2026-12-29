@@ -9,7 +9,7 @@ This page says what will be built. The first six of the steps below exist, and t
 1. No program of the person opens the TPM or `/dev/uhid`.
 2. A click alone never counts as proof of who it is. Every new passkey and every sign-in asks for the password or the fingerprint.
 3. The private key is made in the TPM and is never outside it in the clear.
-4. The question names the website.
+4. The question names the website. The one that erases a passkey names the account too.
 5. A person sees and removes only their own passkeys.
 
 ## How it is built
@@ -71,7 +71,7 @@ The rule says no to every session that is not in front of the screen, and to eve
 
 A request ends when the session is no longer in front of the screen, and a yes that arrives after that does not count.
 
-The program asks through `busctl`, a part of systemd. It names a process of the person, their own systemd, and polkit finds the session from it. The line break before the name of the website comes with the question, for polkit keeps only the last line of a text in a policy file.
+The program asks through `busctl`, a part of systemd. It names a process of the person, their own systemd, and polkit finds the session from it. The line break before the name of the website comes with the question, for polkit keeps only the last line of a text in a policy file. A website chooses the names of its accounts, and could choose one that looks like a part of the window. So a question of a website shows no account, and the question that erases shows only names of letters, digits, single spaces and the signs of an address.
 
 A long name can deceive: `bank.com.login.example.org` belongs to `example.org`. The window shows the whole name on a line of its own and never cuts it, least of all at the end, which says whose website it is.
 

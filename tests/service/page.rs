@@ -75,13 +75,37 @@ fn a_passkey_is_removed_after_a_yes() {
     desk.fake.set("answer", YES);
     assert_eq!(done(&mut desk, Wanted::Remove(ids[0])), Answer::Removed);
     let said = fs::read_to_string(desk.fake.folder.join("said---")).expect("the question");
-    assert!(said.contains("org.beonux.passkey.remove\n") && said.contains("one.example\n"));
+    assert!(said.contains("org.beonux.passkey.remove\n"));
+    assert!(said.contains("one.example\naccount\n\nanna\n"));
     assert_eq!(desk.list().all()[0].id, ids[1]);
     assert_eq!(done(&mut desk, Wanted::Remove(ids[0])), Answer::Unknown);
     // There is nothing of an earlier account.
     assert_eq!(done(&mut desk, Wanted::Adopt), Answer::Unknown);
     assert_eq!(done(&mut desk, Wanted::Erase), Answer::Unknown);
     assert_eq!(desk.list().all().len(), 1);
+}
+
+/// A website that asks chose the name itself, so the window leaves it out.
+#[test]
+fn a_question_of_a_website_names_no_account() {
+    let (desk, _) = with("unnamed", &["one.example"]);
+    let said = fs::read_to_string(desk.fake.folder.join("said---")).expect("the question");
+    assert!(said.contains("org.beonux.passkey.make\n"));
+    assert!(said.contains("one.example\naccount\n\n1\n"));
+}
+
+#[test]
+fn an_account_without_a_name_is_told_by_the_person() {
+    let (mut desk, ids) = with("person-name", &["one.example"]);
+    let mut passkey = desk.list().all()[0].clone();
+    passkey.user.name = None;
+    passkey.user.display_name = Some("Anna B".to_owned());
+    let mut list = List::default();
+    list.add(passkey).expect("there is room");
+    desk.service.store().write(1000, &list).expect("a list");
+    assert_eq!(done(&mut desk, Wanted::Remove(ids[0])), Answer::Removed);
+    let said = fs::read_to_string(desk.fake.folder.join("said---")).expect("the question");
+    assert!(said.contains("one.example\naccount\n\nAnna B\n"));
 }
 
 #[test]

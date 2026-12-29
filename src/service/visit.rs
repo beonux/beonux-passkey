@@ -8,7 +8,7 @@ use super::{failed, Service};
 use crate::list::{Kept, Store};
 use crate::page::words::{Answer, Wanted};
 use crate::page::Order;
-use crate::person::Question;
+use crate::person::{About, Question};
 use std::io;
 use std::sync::atomic::Ordering;
 use std::time::Instant;
@@ -79,8 +79,8 @@ impl Service {
         let person = self.bus.person().map_err(broken)?;
         let person = person.filter(|person| person.owner == order.owner);
         let person = person.ok_or(Answer::Away)?;
-        let (question, website) = question(&self.keys.store, order)?;
-        Asked::new(&self.bus, person, (question, &website), now).map_err(broken)
+        let (question, about) = question(&self.keys.store, order)?;
+        Asked::new(&self.bus, person, (question, &about), now).map_err(broken)
     }
 
     fn forget(&self, owner: u32) -> Answer {
@@ -107,16 +107,22 @@ impl Service {
     }
 }
 
-/// What to ask, and about which website, when there is such a thing.
-fn question(store: &Store, order: &Order) -> Result<(Question, String), Answer> {
+/// What to ask, and about what, when there is such a thing.
+fn question(store: &Store, order: &Order) -> Result<(Question, About), Answer> {
     match (order.wanted, store.read(order.owner).map_err(broken)?) {
         (Wanted::Remove(id), Kept::Own(list)) => {
             let passkey = list.all().iter().find(|passkey| passkey.id == id);
-            let website = passkey.map(|passkey| passkey.website.clone());
-            Ok((Question::Remove, website.ok_or(Answer::Unknown)?))
+            let passkey = passkey.ok_or(Answer::Unknown)?;
+            let user = &passkey.user;
+            let account = user.name.as_ref().or(user.display_name.as_ref());
+            let about = About {
+                website: passkey.website.clone(),
+                account: account.cloned().unwrap_or_default(),
+            };
+            Ok((Question::Remove, about))
         }
-        (Wanted::Adopt, Kept::Earlier) => Ok((Question::Adopt, String::new())),
-        (Wanted::Erase, Kept::Earlier) => Ok((Question::Erase, String::new())),
+        (Wanted::Adopt, Kept::Earlier) => Ok((Question::Adopt, About::default())),
+        (Wanted::Erase, Kept::Earlier) => Ok((Question::Erase, About::default())),
         _ => Err(Answer::Unknown),
     }
 }

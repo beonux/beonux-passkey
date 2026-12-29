@@ -6,14 +6,21 @@
 
 mod bus;
 
-use beonux_passkey::person::{Asking, Bus, Person, Question};
+use beonux_passkey::person::{About, Asking, Bus, Person, Question};
 use bus::{Fake, SEAT, YES};
 use std::time::{Duration, Instant};
 use std::{fs, io, thread};
 
+fn about(website: &str, account: &str) -> About {
+    let (website, account) = (website.to_owned(), account.to_owned());
+    About { website, account }
+}
+
 fn ask(fake: &Fake) -> Asking {
     let person = fake.bus.person().expect("an answer").expect("a person");
-    let asking = fake.bus.ask(&person, Question::SignIn, "--help");
+    let asking = fake
+        .bus
+        .ask(&person, Question::SignIn, &about("--help", ""));
     asking.expect("a question")
 }
 
@@ -141,16 +148,62 @@ fn polkit_gets_the_whole_question() {
     // The name of the website comes after "--", so it is never an option.
     assert_eq!(words[..4], ["--system", "--timeout=infinity", "--", "call"]);
     let subject = "unix-process 3 pid u 1057 start-time t 0 uid i 1000";
-    let question = "org.beonux.passkey.sign-in 2 line   website --help 1 ";
+    let question = "org.beonux.passkey.sign-in 3 line   website --help account  1 ";
     assert_eq!(words[9..].join(" "), format!("{subject} {question}"));
     let person = fake.bus.person().expect("an answer").expect("a person");
     let mut asking = fake
         .bus
-        .ask(&person, Question::Make, "example.org")
+        .ask(
+            &person,
+            Question::Remove,
+            &about("example.org", "anna@example.org"),
+        )
         .expect("a question");
     while asking.answer(&fake.bus).expect("an answer").is_none() {}
     let said = fs::read_to_string(fake.folder.join("said---")).expect("the words");
-    assert!(said.contains("org.beonux.passkey.make\n2\nline\n\n\nwebsite\nexample.org\n"));
+    assert!(said.contains(
+        "org.beonux.passkey.remove\n3\nline\n\n\nwebsite\nexample.org\naccount\n\nanna@example.org\n1\n"
+    ));
+}
+
+/// The website chose the name, so it must not look like a part of the window.
+#[test]
+fn only_a_plain_name_of_an_account_is_in_the_question() {
+    let fake = Fake::new("plain");
+    let person = fake.bus.person().expect("an answer").expect("a person");
+    let shown = |name: &str| {
+        let about = about("example.org", name);
+        let asked = fake.bus.ask(&person, Question::Remove, &about);
+        let mut asking = asked.expect("a question");
+        while asking.answer(&fake.bus).expect("an answer").is_none() {}
+        let said = fs::read_to_string(fake.folder.join("said---")).expect("the words");
+        said.contains(&format!("\naccount\n\n{name}\n1\n"))
+    };
+    let plain = [
+        "anna1",
+        "Zoë O'Neil",
+        "a.b+c-d_e@example.org",
+        "山田 太郎",
+        "Ольга",
+    ];
+    for name in plain {
+        assert!(shown(name), "{name}");
+    }
+    let odd = [
+        "anna\nSign in to bank.example",
+        "anna\u{202E}knab",
+        "anna\u{200B}",
+        "anna  bank.example",
+        " anna",
+        "anna ",
+        "$(website)",
+        "<b>anna</b>",
+        "anna?",
+        "\t",
+    ];
+    for name in odd {
+        assert!(!shown(name), "{name:?}");
+    }
 }
 
 #[test]
@@ -202,11 +255,17 @@ fn a_question_goes_away_when_it_is_dropped() {
     let person = fake.bus.person().expect("an answer").expect("a person");
     for manager in ["", "u 0", "s \"1057\""] {
         fake.set("manager", manager);
-        assert!(fake.bus.ask(&person, Question::Make, "one").is_err());
+        assert!(fake
+            .bus
+            .ask(&person, Question::Make, &about("one", ""))
+            .is_err());
     }
     fake.set("manager", "u 1057");
     fake.set("last", "");
-    assert!(fake.bus.ask(&person, Question::Make, "one").is_err());
+    assert!(fake
+        .bus
+        .ask(&person, Question::Make, &about("one", ""))
+        .is_err());
 }
 
 #[test]
@@ -214,5 +273,8 @@ fn a_question_needs_somebody_who_is_signed_in() {
     let fake = Fake::new("manager");
     let person = fake.bus.person().expect("an answer").expect("a person");
     fs::remove_file(fake.folder.join("manager")).expect("no answer");
-    assert!(fake.bus.ask(&person, Question::Make, "one").is_err());
+    assert!(fake
+        .bus
+        .ask(&person, Question::Make, &about("one", ""))
+        .is_err());
 }
