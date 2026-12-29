@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD polkit Policy Configuration 1.0//EN"
+  "http://www.freedesktop.org/software/polkit/policyconfig-1.dtd">
+<!-- SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors -->
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+<policyconfig>
+  <vendor>Beonux</vendor>
+  <vendor_url>https://beonux.com/</vendor_url>
+  <action id="org.beonux.passkey.make">
+    <description>Make a passkey</description>
+    <description xml:lang="fr">Créer une clé d’accès</description>
+    <message>Make a passkey for this website?$(line)$(website)</message>
+    <message xml:lang="fr">Créer une clé d’accès pour ce site ?$(line)$(website)</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_self</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.owner">unix-user:beonux-passkey</annotate>
+  </action>
+  <action id="org.beonux.passkey.sign-in">
+    <description>Sign in with a passkey</description>
+    <description xml:lang="fr">Se connecter avec une clé d’accès</description>
+    <message>Sign in to this website?$(line)$(website)</message>
+    <message xml:lang="fr">Se connecter à ce site ?$(line)$(website)</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_self</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.owner">unix-user:beonux-passkey</annotate>
+  </action>
+</policyconfig>

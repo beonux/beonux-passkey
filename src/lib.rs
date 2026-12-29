@@ -3,8 +3,9 @@
 
 //! Passkeys kept on the computer, in its security chip.
 //!
-//! These are the first three steps of `docs/DESIGN.md`: the language of the
-//! TPM, the language of the browser and the list of passkeys.
+//! These are the first four steps of `docs/DESIGN.md`: the language of the
+//! TPM, the language of the browser, the list of passkeys and the question to
+//! the person.
 //!
 //! ```no_run
 //! use beonux_passkey::tpm::{Error, Tpm};
@@ -22,4 +23,5 @@ pub mod cbor;
 pub mod ctap;
 pub mod hid;
 pub mod list;
+pub mod person;
 pub mod tpm;

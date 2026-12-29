@@ -59,7 +59,7 @@
 
 ## Install
 
-There is no program to install yet. This is the library of the first three steps, and [the design](docs/DESIGN.md) says what follows. The first Beonux release does not contain it.
+There is no program to install yet. This is the library of the first four steps, and [the design](docs/DESIGN.md) says what follows. The first Beonux release does not contain it.
 
 ```sh
 git clone --branch feat/v0.0.1 https://github.com/beonux/beonux-passkey.git
@@ -127,7 +127,8 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | Security chip | Make a key, sign, hash | Tested with a chip in software |
 | Browser | Read requests, write answers | Tested without a browser |
 | Browser | Appear as a security key | Not built yet |
-| Person | Ask for the password or the fingerprint | Not built yet |
+| Person | Ask for the password | Tried in a test machine |
+| Person | Ask for the fingerprint | Not tried yet |
 | List | Keep the passkeys of each person apart | Tested with files |
 | List | See and remove passkeys in System Settings | Not built yet |
 
@@ -175,7 +176,7 @@ The passkeys of a person are written whole or not at all. The tests cut a write 
 
 ### Rules with a proof
 
-[Lean](proofs/PasskeyProofs/) shows on a model that reading stays inside the answer, that no number changes on its way into a signature, that a message cut into packets arrives whole, and that nobody reaches the list of another person. [Anneal](proofs/anneal/) checks the compiled Rust of three decisions: whether an answer of the chip may be used, whether a request is only a silent look, and which passkeys a website is offered.
+[Lean](proofs/PasskeyProofs/) shows on a model that reading stays inside the answer, that no number changes on its way into a signature, that a message cut into packets arrives whole, and that nobody reaches the list of another person. [Anneal](proofs/anneal/) checks the compiled Rust of four decisions: whether an answer of the chip may be used, whether a request is only a silent look, which passkeys a website is offered, and what counts as a yes of the person.
 
 ---
 
