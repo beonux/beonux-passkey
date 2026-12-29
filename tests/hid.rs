@@ -65,9 +65,15 @@ fn open(link: &mut Link) -> u32 {
 
 fn begin(link: &mut Link, channel: u32, data: &[u8]) -> u64 {
     let reply = send(link, &message(channel, 0x10, data));
-    let Some(Task::Begin { number, message }) = reply.task else {
+    let Some(Task::Begin {
+        number,
+        channel: from,
+        message,
+    }) = reply.task
+    else {
         panic!("no request: {reply:?}");
     };
+    assert_eq!(from, channel);
     assert_eq!((message.as_slice(), reply.packets.len()), (data, 0));
     number
 }

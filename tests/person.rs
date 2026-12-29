@@ -4,71 +4,29 @@
 //! Who is in front of the screen, and their answer. A script stands in for
 //! `busctl`; `examples/ask.rs` tries the real one.
 
-use beonux_passkey::person::{Bus, Person, Question};
-use std::os::unix::fs::PermissionsExt;
-use std::path::PathBuf;
+mod bus;
+
+use beonux_passkey::person::{Asking, Bus, Person, Question};
+use bus::{Fake, SEAT, YES};
 use std::time::{Duration, Instant};
-use std::{env, fs, io, process, thread};
+use std::{fs, io, thread};
 
-const SEAT: &str = r#"(so) "7" "/org/freedesktop/login1/session/_37""#;
-const PERSON: &str = "(uo) 1000 \"/org/freedesktop/login1/user/_1000\"\ns \"user\"\nb false";
-const YES: &str = "(bba{ss}) true false 0";
-
-/// A `busctl` that gives these answers, in a folder of its own.
-struct Fake {
-    folder: PathBuf,
-    bus: Bus,
+fn ask(fake: &Fake) -> Asking {
+    let person = fake.bus.person().expect("an answer").expect("a person");
+    let asking = fake.bus.ask(&person, Question::SignIn, "--help");
+    asking.expect("a question")
 }
 
-impl Fake {
-    fn new(name: &str) -> Self {
-        let folder = env::temp_dir().join(format!("beonux-passkey-{}-bus-{name}", process::id()));
-        fs::create_dir_all(&folder).expect("a folder");
-        let program = folder.join("busctl");
-        let script =
-            "#!/bin/sh\nPATH=/usr/bin:/bin\ncd \"${0%/*}\"\nprintf '%s\\n' \"$@\" > \"said-$3\"\n\
-            case $* in *CheckAuth*) f=answer;; *.Seat*) f=seat;; *systemd1*) f=manager; [ -e last ] && rm busctl;; *) f=session;; esac\n\
-            while [ $f = answer ] && [ -e wait ]; do sleep 0.01; done\n\
-            [ -e $f ] && cat $f\n";
-        fs::write(&program, script).expect("the script");
-        fs::set_permissions(&program, fs::Permissions::from_mode(0o755)).expect("it can run");
-        let fake = Self {
-            folder,
-            bus: Bus::with(program),
-        };
-        fake.set("seat", SEAT);
-        fake.set("session", PERSON);
-        fake.set("manager", "u 1057");
-        fake
-    }
-
-    fn set(&self, name: &str, text: &str) {
-        fs::write(self.folder.join(name), text).expect("an answer");
-    }
-
-    fn ask(&self) -> beonux_passkey::person::Asking {
-        let person = self.bus.person().expect("an answer").expect("a person");
-        let asking = self.bus.ask(&person, Question::SignIn, "--help");
-        asking.expect("a question")
-    }
-
-    /// The answer, waited for.
-    fn answer(&self) -> io::Result<bool> {
-        let (mut asking, start) = (self.ask(), Instant::now());
-        while start.elapsed() < Duration::from_secs(20) {
-            if let Some(yes) = asking.answer(&self.bus)? {
-                return Ok(yes);
-            }
-            thread::sleep(Duration::from_millis(5));
+/// The answer, waited for.
+fn wait_for(fake: &Fake) -> io::Result<bool> {
+    let (mut asking, start) = (ask(fake), Instant::now());
+    while start.elapsed() < Duration::from_secs(20) {
+        if let Some(yes) = asking.answer(&fake.bus)? {
+            return Ok(yes);
         }
-        panic!("no answer");
+        thread::sleep(Duration::from_millis(5));
     }
-}
-
-impl Drop for Fake {
-    fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.folder);
-    }
+    panic!("no answer");
 }
 
 #[test]
@@ -155,7 +113,7 @@ fn only_a_yes_is_a_yes() {
     ];
     for (answer, yes) in answers {
         fake.set("answer", answer);
-        assert_eq!(fake.answer().expect("an answer"), yes, "{answer}");
+        assert_eq!(wait_for(&fake).expect("an answer"), yes, "{answer}");
     }
     for answer in [
         "",
@@ -165,19 +123,19 @@ fn only_a_yes_is_a_yes() {
         "(bba{ss}) true",
     ] {
         fake.set("answer", answer);
-        assert!(fake.answer().is_err(), "{answer}");
+        assert!(wait_for(&fake).is_err(), "{answer}");
     }
     fs::write(fake.folder.join("answer"), [0xFF]).expect("no text");
-    assert!(fake.answer().is_err());
+    assert!(wait_for(&fake).is_err());
     fs::remove_file(fake.folder.join("answer")).expect("no answer");
-    assert!(fake.answer().is_err());
+    assert!(wait_for(&fake).is_err());
 }
 
 #[test]
 fn polkit_gets_the_whole_question() {
     let fake = Fake::new("whole");
     fake.set("answer", YES);
-    assert!(fake.answer().expect("an answer"));
+    assert!(wait_for(&fake).expect("an answer"));
     let said = fs::read_to_string(fake.folder.join("said---")).expect("the words");
     let words: Vec<&str> = said.lines().collect();
     // The name of the website comes after "--", so it is never an option.
@@ -200,7 +158,7 @@ fn a_yes_of_a_person_who_left_does_not_count() {
     let fake = Fake::new("left");
     fake.set("answer", YES);
     fake.set("wait", "");
-    let mut asking = fake.ask();
+    let mut asking = ask(&fake);
     assert_eq!(asking.answer(&fake.bus).expect("no answer yet"), None);
     assert!(asking.present(&fake.bus).expect("an answer"));
     fake.set("seat", r#"(so) "8" "/org/freedesktop/login1/session/_38""#);
@@ -222,7 +180,7 @@ fn a_yes_of_a_person_who_left_does_not_count() {
 fn a_yes_does_not_count_when_nobody_can_say_who_is_there() {
     let fake = Fake::new("who");
     fake.set("answer", YES);
-    let mut asking = fake.ask();
+    let mut asking = ask(&fake);
     fake.set("seat", "");
     let start = Instant::now();
     while start.elapsed() < Duration::from_secs(20) {
@@ -239,7 +197,7 @@ fn a_question_goes_away_when_it_is_dropped() {
     let fake = Fake::new("dropped");
     fake.set("wait", "");
     let start = Instant::now();
-    drop(fake.ask());
+    drop(ask(&fake));
     assert!(start.elapsed() < Duration::from_secs(10));
     let person = fake.bus.person().expect("an answer").expect("a person");
     for manager in ["", "u 0", "s \"1057\""] {

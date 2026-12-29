@@ -16,7 +16,12 @@ fuzz_target!(|bytes: &[u8]| {
         let reply = link.receive(&packet);
         assert!(reply.packets.iter().all(|sent| sent[..4] == packet[..4]));
         match reply.task {
-            Some(Task::Begin { number, message }) if part.len() % 2 == 0 => {
+            Some(Task::Begin {
+                number,
+                channel,
+                message,
+            }) if part.len() % 2 == 0 => {
+                assert_eq!(channel.to_be_bytes(), packet[..4]);
                 assert!(!message.is_empty());
                 assert!(!link.waiting().is_empty());
                 assert!(!link.answer(number, &message).is_empty());

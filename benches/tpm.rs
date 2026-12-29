@@ -4,6 +4,8 @@
 //! How long each step takes. The first four use `swtpm`, a TPM in software; a
 //! real chip is much slower, and `make bench` shows what this program adds.
 
+#[path = "../tests/bus/mod.rs"]
+mod bus;
 #[path = "../tests/common/mod.rs"]
 mod common;
 
@@ -13,7 +15,8 @@ use beonux_passkey::ctap::Request;
 use beonux_passkey::ctap::User;
 use beonux_passkey::hid::{Link, Packet, Task};
 use beonux_passkey::list::{List, Passkey, Store, MOST};
-use beonux_passkey::tpm::Key;
+use beonux_passkey::service::{uhid, Service};
+use beonux_passkey::tpm::{Key, Tpm};
 use common::Swtpm;
 use std::hint::black_box;
 use std::time::Instant;
@@ -32,7 +35,7 @@ fn time<T>(name: &str, mut step: impl FnMut() -> T) {
 
 fn main() {
     let swtpm = Swtpm::start("bench");
-    let mut tpm = swtpm.connect();
+    let mut tpm = Tpm::new(swtpm.socket());
     let key = tpm.make().expect("a key");
     let signature = tpm.sign(&key, &[1; 32]).expect("a signature");
     println!("the middle of 99 rounds");
@@ -43,6 +46,7 @@ fn main() {
     time("write a signature in DER", || signature.der());
     messages();
     lists();
+    service(Tpm::new(swtpm.socket()));
 }
 
 /// A request to sign in that names twenty passkeys, about as long as they get.
@@ -140,4 +144,25 @@ fn lists() {
     time("write a list of 1000", || list.write());
     time("keep a list of 1000 on the disk", || store.write(7, &list));
     let _ = std::fs::remove_dir_all(&folder);
+}
+
+/// The way through the service. The question to the person is left out: its
+/// time is that of the person.
+fn service(tpm: Tpm) {
+    let fake = bus::Fake::new("bench");
+    let store = Store::open(fake.folder.clone()).expect("the folder is there");
+    let mut service = Service::new(tpm, store, fake.bus.clone(), Instant::now());
+    let mut hello = [0xFF; 64];
+    hello[4..7].copy_from_slice(&[0x86, 0, 8]);
+    service.packet(&hello, Instant::now());
+    let mut about = [0; 64];
+    about[..8].copy_from_slice(&[0, 0, 0, 1, 0x90, 0, 1, 4]);
+    let output = [&[6, 0, 0, 0, 0][..], &about, &[0; 4035]].concat();
+    time("show a security key", uhid::create);
+    time("read a message of Linux", || uhid::event(&output));
+    time("write a message to Linux", || uhid::input(&about));
+    time("serve a request that asks nobody", || {
+        service.packet(&about, Instant::now())
+    });
+    time("serve one step of waiting", || service.step(Instant::now()));
 }

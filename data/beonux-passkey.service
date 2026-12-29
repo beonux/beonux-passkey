@@ -1,0 +1,62 @@
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+[Unit]
+Description=Passkeys kept on this computer
+Documentation=https://github.com/beonux/beonux-passkey
+# Without a TPM there is nothing to keep them with.
+ConditionPathExists=/dev/tpmrm0
+Wants=modprobe@uhid.service
+After=modprobe@uhid.service tpm2.target dbus.socket
+
+[Service]
+ExecStart=/usr/lib/beonux/beonux-passkeyd /dev/uhid /dev/tpmrm0 ${STATE_DIRECTORY}
+Restart=on-failure
+RestartSec=2
+
+User=beonux-passkey
+SupplementaryGroups=tss
+StateDirectory=beonux-passkey
+StateDirectoryMode=0700
+UMask=0077
+
+# Two devices, the system bus, its own folder, and nothing else.
+DevicePolicy=closed
+DeviceAllow=/dev/uhid rw
+DeviceAllow=/dev/tpmrm0 rw
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+IPAddressDeny=any
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectProc=invisible
+ProcSubset=pid
+
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+KeyringMode=private
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RemoveIPC=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+
+# No secret in a memory dump.
+LimitCORE=0
+MemoryMax=64M
+TasksMax=16
+
+[Install]
+WantedBy=multi-user.target

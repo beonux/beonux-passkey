@@ -44,6 +44,8 @@ pub enum Task {
     Begin {
         /// Which request this is.
         number: u64,
+        /// The channel of the program that sent it.
+        channel: u32,
         /// The message.
         message: Vec<u8>,
     },
@@ -153,6 +155,12 @@ impl Link {
         self.open.map(packet).unwrap_or_default()
     }
 
+    /// How much there is of a message that is still arriving.
+    #[must_use]
+    pub fn arrived(&self) -> usize {
+        self.half.as_ref().map_or(0, |half| half.data.len())
+    }
+
     /// Gives up a message that stopped halfway.
     pub fn expire(&mut self) -> Vec<Packet> {
         let half = self.half.take();
@@ -237,7 +245,12 @@ impl Link {
         let (channel, number) = (half.channel, self.requests);
         self.open = Some(Open { channel, number });
         let message = half.data;
-        Task::Begin { number, message }.into()
+        Task::Begin {
+            number,
+            channel,
+            message,
+        }
+        .into()
     }
 }
 

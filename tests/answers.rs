@@ -54,7 +54,7 @@ fn counted(parameters: &[u8]) -> Vec<u8> {
     yes(&[&count.to_be_bytes(), parameters].concat())
 }
 
-fn tpm(answers: &[Vec<u8>]) -> Tpm<Fake> {
+fn tpm(answers: &[Vec<u8>]) -> Tpm {
     Tpm::new(Fake(answers.iter().cloned().collect(), answers.is_empty()))
 }
 
