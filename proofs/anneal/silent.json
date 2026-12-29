@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "compilation": {"source_root": "../../src/ctap", "crate_root": "silent.rs", "crate_name": "silent", "edition": "2021", "source_files": ["silent.rs"]},
+  "scope": {"kind": "selected_unit", "roots": ["silent"]},
+  "proof": {"source_root": "silent", "sources": [
+    {"module": "Spec", "path": "Spec.lean", "role": "specification"},
+    {"module": "Proof", "path": "Proof.lean", "role": "proof"}]}
+}

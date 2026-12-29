@@ -6,3 +6,4 @@ All notable changes to this project will be documented in this file.
 
 - Add the design.
 - Add the language of the TPM: make a key, sign, hash.
+- Add the language of the browser: packets, CBOR and the requests of CTAP 2.0.

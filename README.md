@@ -59,10 +59,10 @@
 
 ## Install
 
-There is no program to install yet. This is the library of the first step, and [the design](docs/DESIGN.md) says what follows. The first Beonux release does not contain it.
+There is no program to install yet. This is the library of the first two steps, and [the design](docs/DESIGN.md) says what follows. The first Beonux release does not contain it.
 
 ```sh
-git clone --branch night/v0.0.1 https://github.com/beonux/beonux-passkey.git
+git clone --branch feat/v0.0.1 https://github.com/beonux/beonux-passkey.git
 cd beonux-passkey
 cargo build --release
 ```
@@ -99,7 +99,7 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | [beonux-calamares](https://github.com/beonux/beonux-calamares) | The earlier graphical installer. beonux-core replaces it. | Install |
 | [beonux-shell](https://github.com/beonux/beonux-shell) | The top bar, dock, launcher, control centre and lock screen. | Desktop |
 | [beonux-makiniri](https://github.com/beonux/beonux-makiniri) | The window manager of Beonux, and a Mac app with the same layout. | Desktop |
-| [beonux-settings](https://github.com/beonux/beonux-settings) | System Settings, and the defaults of the desktop. | Desktop |
+| [beonux-settings](https://github.com/beonux/beonux-settings) | System Settings, one app for every setting. | Desktop |
 | [beonux-ai](https://github.com/beonux/beonux-ai) | The offline assistant, off until you turn it on. | Desktop |
 | [beonux-fonts](https://github.com/beonux/beonux-fonts) | Beonux Sans, its terminal cut, and fonts for other languages. | Desktop |
 | [beonux-icons](https://github.com/beonux/beonux-icons) | The icons, for light and dark. | Desktop |
@@ -125,6 +125,7 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | Area | Capability | Status |
 | :--- | :--- | :--- |
 | Security chip | Make a key, sign, hash | Tested with a chip in software |
+| Browser | Read requests, write answers | Tested without a browser |
 | Browser | Appear as a security key | Not built yet |
 | Person | Ask for the password or the fingerprint | Not built yet |
 | List | See and remove passkeys in System Settings | Not built yet |
@@ -135,7 +136,7 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 
 | Project | Start here for | What you get | What you need |
 | :--- | :---: | :---: | :---: |
-| beonux-passkey | Reading how it is built | A library for the chip | Rust |
+| beonux-passkey | Reading how it is built | A library for the chip and the browser | Rust |
 | linux-id | Passkeys in the chip today | A program of your own user | A TPM 2.0 |
 | A security key | Passkeys on several computers | A key to carry | A USB port |
 
@@ -163,9 +164,13 @@ Each passkey is a P-256 key of its own, made in the TPM. What comes out is wrapp
 
 Every answer of the chip is read up to its end and never past it. A cut or strange answer is an error, and a key that was loaded is taken out of the chip again, also when signing fails.
 
+### Requests are not trusted
+
+What a browser sends is refused unless it is in the one form that CTAP allows. The name of a website may hold only the letters that browsers send, so nothing else reaches the person.
+
 ### Rules with a proof
 
-[Lean](proofs/PasskeyProofs/) shows on a model that reading stays inside the answer and that no number changes on its way into a signature. [Anneal](proofs/anneal/usable/Spec.lean) checks the compiled Rust of the decision whether an answer may be used.
+[Lean](proofs/PasskeyProofs/) shows on a model that reading stays inside the answer, that no number changes on its way into a signature, and that a message cut into packets arrives whole. [Anneal](proofs/anneal/) checks the compiled Rust of two decisions: whether an answer of the chip may be used, and whether a request is only a silent look.
 
 ---
 
