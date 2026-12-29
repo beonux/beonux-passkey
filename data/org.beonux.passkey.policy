@@ -31,10 +31,10 @@
     <annotate key="org.freedesktop.policykit.owner">unix-user:beonux-passkey</annotate>
   </action>
   <action id="org.beonux.passkey.remove">
-    <description>Remove a passkey</description>
-    <description xml:lang="fr">Supprimer une clé d’accès</description>
-    <message>Remove the passkey for this website?$(line)$(website)</message>
-    <message xml:lang="fr">Supprimer la clé d’accès de ce site ?$(line)$(website)</message>
+    <description>Erase a passkey</description>
+    <description xml:lang="fr">Effacer une clé d’accès</description>
+    <message>Erase the passkey for this website?$(line)$(website)</message>
+    <message xml:lang="fr">Effacer la clé d’accès de ce site ?$(line)$(website)</message>
     <defaults>
       <allow_any>no</allow_any>
       <allow_inactive>no</allow_inactive>
