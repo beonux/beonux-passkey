@@ -59,7 +59,7 @@
 
 ## Install
 
-There is nothing to install yet. The service runs in a test machine, no browser was tried with it, and [the design](docs/DESIGN.md) says what follows. The first Beonux release does not contain it.
+There is nothing to install yet. The service works with Chrome in a test machine, and [the design](docs/DESIGN.md) says what follows. The first Beonux release does not contain it.
 
 ```sh
 git clone --branch feat/v0.0.1 https://github.com/beonux/beonux-passkey.git
@@ -125,9 +125,9 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | Area | Capability | Status |
 | :--- | :--- | :--- |
 | Security chip | Make a key, sign, hash | Tested with a chip in software |
-| Browser | Read requests, write answers | Tested without a browser |
+| Browser | Read requests, write answers | Tried with Chrome in a test machine |
 | Browser | Appear as a security key | Tried in a test machine |
-| Browser | Sign in with Chrome or Firefox | Not tried yet |
+| Browser | Sign in with Firefox | Not tried yet |
 | Person | Ask for the password | Tried in a test machine |
 | Person | Ask for the fingerprint | Not tried yet |
 | List | Keep the passkeys of each person apart | Tested with files |
@@ -211,7 +211,7 @@ This was not tried on a real chip yet.
 
 ## When not to use beonux-passkey
 
-Do not use it for your accounts yet: no browser was tried with it, and no real chip. Use a security key or a phone.
+Do not use it for your accounts yet: it was never tried on a real chip. Use a security key or a phone.
 
 ---
 
