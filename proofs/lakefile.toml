@@ -1,0 +1,6 @@
+name = "passkey_proofs"
+version = "0.0.1"
+defaultTargets = ["PasskeyProofs"]
+
+[[lean_lib]]
+name = "PasskeyProofs"

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "compilation": {"source_root": "../../src/tpm", "crate_root": "usable.rs", "crate_name": "usable", "edition": "2021", "source_files": ["usable.rs"]},
+  "scope": {"kind": "selected_unit", "roots": ["usable"]},
+  "proof": {"source_root": "usable", "sources": [
+    {"module": "Spec", "path": "Spec.lean", "role": "specification"},
+    {"module": "Proof", "path": "Proof.lean", "role": "proof"}]}
+}

@@ -2,7 +2,7 @@
 
 A passkey replaces the password of a website with a key. Today a person on Beonux keeps that key on a security key or a phone. With beonux-passkey the computer keeps it, inside its security chip (TPM 2.0), and the person confirms each use with the password or the fingerprint of the computer.
 
-This page says what will be built. Nothing of it exists yet, except the trial at the end.
+This page says what will be built. The first of the steps below exists; the others do not.
 
 ## What must hold
 
@@ -91,24 +91,17 @@ System Settings lists the passkeys of the person and removes them, through a loc
 
 The program uses no crates. The TPM does the cryptography, and `/dev/tpmrm0` and `/dev/uhid` are files that the standard library reads and writes. To know which user is on the other end of the socket needs one call to the system, in one small file with `unsafe`. The rest forbids it.
 
-Two tools serve the tests only: `swtpm`, a TPM in software, and `libfuzzer-sys`, for fuzzing. Each needs the owner's yes by name.
+Two tools serve the tests only: `swtpm`, a TPM in software, and `libfuzzer-sys`, for fuzzing. The owner approved both by name on 29 December 2026.
 
 ## Other projects
 
-| Project | What it does | What is different here |
-| :--- | :--- | :--- |
-| [fidorium](https://crates.io/crates/fidorium) | Rust, keys in the TPM | Runs as the person, confirms with a click |
-| [linux-id](https://github.com/matejsmycka/linux-id) | Go, keys in the TPM | Runs as the person, a click unless a fingerprint reader is set up |
-| [vauth](https://github.com/ArkTechNWA/vauth) | Rust, keys in the TPM | Runs as the person after its start, looks at the face first |
-| [passless](https://crates.io/crates/passless-rs) | Rust, several places for keys | Confirms with a notification |
-
-Read on 29 December 2026 from their own pages, and not tried.
+The [comparison](COMPARISON.md) says what is different here.
 
 ## Steps
 
 Each step ends with tests, and the next one starts when it is green.
 
-1. The language of the TPM: make a key, load it, hash and sign, against `swtpm`.
+1. The language of the TPM: make a key, load it, hash and sign, against `swtpm`. Built.
 2. The language of the browser: CBOR and CTAP HID, with fuzzing, for these read what others send.
 3. The list of passkeys: written whole or not at all, one owner for each entry.
 4. The question through polkit, and the end of a request when the session changes.
@@ -118,7 +111,3 @@ Each step ends with tests, and the next one starts when it is green.
 8. A real computer.
 
 Lean and Anneal come with the steps they belong to: that no signature leaves without a yes, that an entry never reaches another person, and that the readers never go past the end of what they were given.
-
-## The trial
-
-On 29 December 2026 a short script sent raw commands to `swtpm`. It made a P-256 key, hashed 200 bytes, and signed the hash. OpenSSL accepted the signature. This shows that the TPM can do the cryptography without a library. It was not tried on a real TPM.
