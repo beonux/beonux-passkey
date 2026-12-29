@@ -51,6 +51,15 @@ impl Question {
     }
 }
 
+/// What a question is about. Both are empty when it names neither.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct About {
+    /// The name of the website.
+    pub website: String,
+    /// The name of the account there.
+    pub account: String,
+}
+
 /// The way to logind and polkit.
 #[derive(Debug, Clone)]
 pub struct Bus {
@@ -96,13 +105,15 @@ impl Bus {
         Ok(usual.then_some(Person { owner, session }))
     }
 
-    /// Asks `person` a question about `website`, and does not wait for the
-    /// answer.
+    /// Asks `person` a question, and does not wait for the answer.
+    ///
+    /// A website chooses the name of the account. A name that could look like
+    /// a part of the window is left out.
     ///
     /// # Errors
     ///
     /// Fails when the question cannot be asked.
-    pub fn ask(&self, person: &Person, question: Question, website: &str) -> io::Result<Asking> {
+    pub fn ask(&self, person: &Person, question: Question, about: &About) -> io::Result<Asking> {
         // polkit is asked about the systemd of the person, a process that is
         // there as long as they are signed in, and finds their session.
         let (process, owner) = (self.manager(person.owner)?, person.owner.to_string());
@@ -117,8 +128,9 @@ impl Bus {
             "i",
             &owner,
         ];
-        // The line break comes from here: a policy file cannot hold one.
-        let details = ["2", "line", "\n", "website", website];
+        // The line breaks come from here: a policy file cannot hold one.
+        let account = own_line(&about.account);
+        let website = ["website", &about.website];
         let program = self
             .command()
             .args(["--timeout=infinity", "--", "call", POLKIT, AUTHORITY])
@@ -127,7 +139,9 @@ impl Bus {
             .args(["unix-process", "3"])
             .args(subject)
             .arg(question.action())
-            .args(details)
+            .args(["3", "line", "\n"])
+            .args(website)
+            .args(["account", &account])
             .args([LET_IT_ASK, NO_NAME_TO_CANCEL_BY])
             .spawn()?;
         let person = person.clone();
@@ -215,6 +229,17 @@ impl Drop for Asking {
         let _ = self.program.kill();
         let _ = self.program.wait();
     }
+}
+
+/// The name of an account on a line of its own, or nothing when it holds more
+/// than letters, digits, single spaces and the signs of an address.
+fn own_line(name: &str) -> String {
+    let usual = |letter: char| letter.is_alphanumeric() || " .@_+-'".contains(letter);
+    let tidy = name.trim() == name && !name.contains("  ");
+    if name.is_empty() || !tidy || !name.chars().all(usual) {
+        return String::new();
+    }
+    format!("\n{name}")
 }
 
 /// Reads `(so) "7" "/org/freedesktop/login1/session/_37"`.

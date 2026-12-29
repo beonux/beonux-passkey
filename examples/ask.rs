@@ -4,13 +4,17 @@
 //! Asks the person in front of the screen, to try the policy by hand:
 //! `ask WEBSITE [SECONDS]`. Without an answer the question goes away again.
 
-use beonux_passkey::person::{Asking, Bus, Question};
+use beonux_passkey::person::{About, Asking, Bus, Question};
 use std::io;
 use std::time::{Duration, Instant};
 
 fn main() -> io::Result<()> {
     let mut words = std::env::args().skip(1);
     let website = words.next().unwrap_or_else(|| "example.org".to_owned());
+    let about = About {
+        website,
+        ..About::default()
+    };
     let seconds = words
         .next()
         .and_then(|word| word.parse().ok())
@@ -20,7 +24,7 @@ fn main() -> io::Result<()> {
         println!("nobody is there");
         return Ok(());
     };
-    let mut asking = bus.ask(&person, Question::SignIn, &website)?;
+    let mut asking = bus.ask(&person, Question::SignIn, &about)?;
     let end = Instant::now() + Duration::from_secs(seconds);
     println!("{}: {}", person.owner, wait(&mut asking, &bus, end)?);
     Ok(())

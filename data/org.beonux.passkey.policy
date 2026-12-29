@@ -33,8 +33,8 @@
   <action id="org.beonux.passkey.remove">
     <description>Erase a passkey</description>
     <description xml:lang="fr">Effacer une clé d’accès</description>
-    <message>Erase the passkey for this website?$(line)$(website)</message>
-    <message xml:lang="fr">Effacer la clé d’accès de ce site ?$(line)$(website)</message>
+    <message>Erase the passkey for this website?$(line)$(website)$(account)</message>
+    <message xml:lang="fr">Effacer la clé d’accès de ce site ?$(line)$(website)$(account)</message>
     <defaults>
       <allow_any>no</allow_any>
       <allow_inactive>no</allow_inactive>

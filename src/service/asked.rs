@@ -3,7 +3,7 @@
 
 //! A question that is on the screen, for a browser or for the page.
 
-use crate::person::{Asking, Bus, Person, Question};
+use crate::person::{About, Asking, Bus, Person, Question};
 use std::io;
 use std::time::{Duration, Instant};
 
@@ -40,7 +40,7 @@ impl Asked {
     pub fn new(
         bus: &Bus,
         person: Person,
-        question: (Question, &str),
+        question: (Question, &About),
         now: Instant,
     ) -> io::Result<Self> {
         let asking = bus.ask(&person, question.0, question.1)?;

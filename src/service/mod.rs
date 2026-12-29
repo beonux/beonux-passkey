@@ -20,7 +20,7 @@ pub use run::{run, Around};
 use crate::ctap::{answer, Refusal, Request};
 use crate::hid::{Link, Packet, Task};
 use crate::list::Store;
-use crate::person::{Bus, Person, Question};
+use crate::person::{About, Bus, Person, Question};
 use crate::tpm::Tpm;
 use asked::{Asked, Said};
 use follows::follows;
@@ -221,10 +221,15 @@ impl Service {
             return Err(Refusal::NotAllowed);
         }
         let question = match &wish {
-            Wish::Make(made) => (Question::Make, &*made.website),
-            Wish::SignIn(asked) => (Question::SignIn, &*asked.website),
+            Wish::Make(made) => (Question::Make, &made.website),
+            Wish::SignIn(asked) => (Question::SignIn, &asked.website),
         };
-        let asked = Asked::new(&self.bus, person, question, now).map_err(failed)?;
+        // No account: here a website asks, and its words stay out of the window.
+        let about = About {
+            website: question.1.clone(),
+            ..About::default()
+        };
+        let asked = Asked::new(&self.bus, person, (question.0, &about), now).map_err(failed)?;
         self.open = Some(Open { sent, asked, wish });
         Ok(Vec::new())
     }

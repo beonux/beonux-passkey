@@ -8,6 +8,6 @@ All notable changes to this project will be documented in this file.
 - Add the language of the TPM: make a key, sign, hash.
 - Add the language of the browser: packets, CBOR and the requests of CTAP 2.0.
 - Add the list of passkeys, one file for each person.
-- Add the question to the person, through polkit.
+- Add the question to the person, through polkit. The one that erases a passkey names the website and the account.
 - Add the service, with its user and its limits in systemd. Each person at the screen gets a new security key.
 - Add the socket for System Settings: list and remove passkeys. The list of a removed account is erased, and one from an earlier account waits for an administrator.
