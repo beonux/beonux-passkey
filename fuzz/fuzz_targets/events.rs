@@ -14,5 +14,5 @@ fuzz_target!(|bytes: &[u8]| match uhid::event(bytes) {
         assert_eq!(uhid::input(&packet)[6..], packet);
     }
     Event::Answer(answer) => assert_eq!(answer[4..8], bytes[4..8]),
-    Event::Closed | Event::Other => {}
+    Event::Started | Event::Closed | Event::Other => {}
 });

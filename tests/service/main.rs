@@ -16,7 +16,7 @@ mod run;
 use beonux_passkey::cbor::Value;
 use beonux_passkey::ctap::{answer::about, User};
 use beonux_passkey::list::{List, Passkey, MOST};
-use beonux_passkey::service::{STEP, TO_ANSWER};
+use beonux_passkey::service::{REST, STEP, TO_ANSWER};
 use beonux_passkey::tpm::Key;
 use bus::YES;
 use desk::{joined, waits, Desk, ALWAYS, NO};
@@ -139,6 +139,7 @@ fn the_browser_hears_that_the_person_is_asked() {
     desk.fake.set("wait", "");
     let first = desk.begin(1, &make("example.org", &[1], &[]));
     assert!(waits(&first));
+    assert_eq!(desk.service.rest(), STEP);
     for _ in 0..25 {
         let packets = desk.step(STEP);
         assert!(waits(&packets));
@@ -147,6 +148,7 @@ fn the_browser_hears_that_the_person_is_asked() {
     fs::remove_file(desk.fake.folder.join("wait")).expect("the person answers");
     let made = desk.finish(first);
     assert_eq!(made[0], 0);
+    assert_eq!(desk.service.rest(), REST);
     assert!(desk.step(STEP).is_empty());
 }
 
@@ -322,6 +324,7 @@ fn a_message_that_stops_halfway_is_given_up() {
     let mut desk = Desk::new("halfway");
     let packets = Desk::packets(1, 0x90, &make("example.org", &[1], &[]));
     assert!(desk.service.packet(&packets[0], desk.now).is_empty());
+    assert_eq!(desk.service.rest(), STEP);
     assert!(desk.step(Duration::from_millis(400)).is_empty());
     // Another program that talks does not keep it alive.
     assert_eq!(desk.send(2, 0x81, &[1])[0][4..8], [0xBF, 0, 1, 6]);

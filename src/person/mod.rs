@@ -8,6 +8,9 @@
 //! program needs no library for D-Bus and sees no password.
 
 mod confirmed;
+mod seat;
+
+pub use seat::Seat;
 
 use confirmed::confirmed;
 use std::io::{self, ErrorKind, Read};

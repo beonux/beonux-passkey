@@ -9,6 +9,8 @@ use crate::hid::Packet;
 /// The longest message.
 pub const LONGEST: usize = 4 + 4376;
 
+const DESTROY: u32 = 1;
+const START: u32 = 2;
 const CLOSE: u32 = 5;
 const OUTPUT: u32 = 6;
 const GET_REPORT: u32 = 9;
@@ -38,6 +40,8 @@ pub enum Event {
     Packet(Packet),
     /// Linux waits for this answer.
     Answer(Vec<u8>),
+    /// The security key is there. What was sent to an earlier one came before.
+    Started,
     /// No program has the security key open any more.
     Closed,
     /// Nothing that matters here.
@@ -58,6 +62,13 @@ pub fn create() -> Vec<u8> {
     out
 }
 
+/// The message that takes the security key away, from every program that has
+/// it open too.
+#[must_use]
+pub fn destroy() -> Vec<u8> {
+    DESTROY.to_ne_bytes().to_vec()
+}
+
 /// The message that sends a packet to the programs.
 #[must_use]
 pub fn input(packet: &Packet) -> Vec<u8> {
@@ -72,6 +83,7 @@ pub fn event(message: &[u8]) -> Event {
         return Event::Other;
     };
     match u32::from_ne_bytes(*kind) {
+        START => Event::Started,
         CLOSE => Event::Closed,
         OUTPUT => packet(rest).map_or(Event::Other, Event::Packet),
         // Both replies are longer in C; Linux takes the rest for zeros.
