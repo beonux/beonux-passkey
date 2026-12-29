@@ -4,3 +4,7 @@ fuzz/artifacts/
 fuzz/coverage/
 *.swp
 .DS_Store
+# Only the named seeds are kept; a fuzz run adds many more.
+fuzz/corpus/answer/*
+!fuzz/corpus/answer/key
+!fuzz/corpus/answer/signature
