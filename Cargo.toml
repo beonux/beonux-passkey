@@ -1,0 +1,26 @@
+[package]
+name = "beonux-passkey"
+version = "0.0.1"
+edition = "2021"
+rust-version = "1.89.0"
+description = "Passkeys kept on the computer, for websites and apps"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/beonux/beonux-passkey"
+publish = false
+
+[lib]
+name = "beonux_passkey"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"
+
+[[bench]]
+name = "tpm"
+harness = false
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true
