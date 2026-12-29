@@ -135,8 +135,8 @@ Each step ends with tests, and the next one starts when it is green.
 2. The language of the browser: CBOR, CTAP HID and the requests of CTAP 2.0, with fuzzing, for these read what others send. Built.
 3. The list of passkeys: written whole or not at all, one owner for each entry. Built.
 4. The question through polkit, and the end of a request when the session changes. Built, and tried in a test machine with Beonux: yes, cancel, no answer, a second question at once, another screen, and a name of 253 characters.
-5. The service, with its own user and its limits in systemd. Built, and tried in a test machine with Beonux and a TPM in software: a new passkey, a sign-in, a second account, a silent look, a cancelled request, a browser that closes, and a second person who comes to the screen. OpenSSL accepted the signatures. A small script stood in for the browser.
-6. Chrome and Firefox in a test machine with a TPM, and the window with a name of 253 characters.
+5. The service, with its own user and its limits in systemd. Built, and tried in a test machine with Beonux and a TPM in software: a new passkey, a sign-in, a second account, a silent look, a cancelled request, a browser that closes, a second person who comes to the screen, and the sign-in screen, where nothing is served. OpenSSL accepted the signatures. A small script stood in for the browser.
+6. Chrome and Firefox in a test machine with a TPM, and the window with a name of 253 characters. Chrome from Flathub works there: a new passkey, a second account, a choice between the two, a sign-in that names the passkey, a no, and Chrome ending during the question. OpenSSL accepted the signatures, and the window showed the whole name. Firefox was not tried yet.
 7. The page in System Settings, and the end of a list when its account is removed.
 8. A real computer.
 
