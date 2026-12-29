@@ -6,3 +6,4 @@ import PasskeyProofs.Number
 import PasskeyProofs.Cbor
 import PasskeyProofs.Packets
 import PasskeyProofs.List
+import PasskeyProofs.Service

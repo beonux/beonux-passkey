@@ -2,7 +2,7 @@
 
 A passkey replaces the password of a website with a key. Today a person on Beonux keeps that key on a security key or a phone. With beonux-passkey the computer keeps it, inside its security chip (TPM 2.0), and the person confirms each use with the password or the fingerprint of the computer.
 
-This page says what will be built. The first four of the steps below exist; the others do not.
+This page says what will be built. The first five of the steps below exist; the others do not.
 
 ## What must hold
 
@@ -55,6 +55,10 @@ In three places it is stricter than CTAP, or different from it:
 - The password or the fingerprint is asked for each time, also when the website would be content with a click.
 - The name of a website may hold only small letters, digits, dots and dashes, as browsers write it. Anything else is refused before it reaches the window.
 
+The browser hears every tenth of a second that the person is still being asked. The question ends after 60 seconds, when the browser takes the request back, and when no program has the security key open any more.
+
+When a website has several accounts here and names none of them, one yes counts for all: the browser lets the person choose. The service gives the next account only to the same program, for the same person, and within 30 seconds.
+
 A browser may look whether a passkey is there without asking the person. That answer says that nobody was asked, so no website accepts it as a sign-in.
 
 ### The person
@@ -82,6 +86,12 @@ Each person has one file, named after the number of their account. The list is w
 A person can have 1000 passkeys. A new one for the same website and account takes the place of the old one, as CTAP asks.
 
 Linux may give the number of a removed account to a new one. The service must therefore erase the list when an account is removed.
+
+### The service
+
+`data/` holds what the system needs: the user, the rights on `/dev/uhid`, the unit for systemd and the rule for polkit. The unit takes away everything but the two devices, the system bus and one folder. The program gets the three paths from the unit and opens nothing without them, so that nobody opens a real TPM by accident.
+
+One thread reads from Linux, for the standard library cannot wait for a file and a clock at once. When a device is gone the program ends, and systemd starts it again. The journal says what broke, and names no website and no account.
 
 ### Seeing and removing
 
@@ -123,9 +133,9 @@ Each step ends with tests, and the next one starts when it is green.
 2. The language of the browser: CBOR, CTAP HID and the requests of CTAP 2.0, with fuzzing, for these read what others send. Built.
 3. The list of passkeys: written whole or not at all, one owner for each entry. Built.
 4. The question through polkit, and the end of a request when the session changes. Built, and tried in a test machine with Beonux: yes, cancel, no answer, a second question at once, another screen, and a name of 253 characters.
-5. The service, with its own user and its limits in systemd.
+5. The service, with its own user and its limits in systemd. Built, and tried in a test machine with Beonux and a TPM in software: a new passkey, a sign-in, a second account, a silent look, a cancelled request and a browser that closes. OpenSSL accepted the signatures. A small script stood in for the browser.
 6. Chrome and Firefox in a test machine with a TPM, and the window with a name of 253 characters.
-7. The page in System Settings.
+7. The page in System Settings, and the end of a list when its account is removed.
 8. A real computer.
 
 Lean and Anneal come with the steps they belong to: that no signature leaves without a yes, that an entry never reaches another person, and that the readers never go past the end of what they were given.

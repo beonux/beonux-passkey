@@ -59,7 +59,7 @@
 
 ## Install
 
-There is no program to install yet. This is the library of the first four steps, and [the design](docs/DESIGN.md) says what follows. The first Beonux release does not contain it.
+There is nothing to install yet. The service runs in a test machine, no browser was tried with it, and [the design](docs/DESIGN.md) says what follows. The first Beonux release does not contain it.
 
 ```sh
 git clone --branch feat/v0.0.1 https://github.com/beonux/beonux-passkey.git
@@ -126,7 +126,8 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | :--- | :--- | :--- |
 | Security chip | Make a key, sign, hash | Tested with a chip in software |
 | Browser | Read requests, write answers | Tested without a browser |
-| Browser | Appear as a security key | Not built yet |
+| Browser | Appear as a security key | Tried in a test machine |
+| Browser | Sign in with Chrome or Firefox | Not tried yet |
 | Person | Ask for the password | Tried in a test machine |
 | Person | Ask for the fingerprint | Not tried yet |
 | List | Keep the passkeys of each person apart | Tested with files |
@@ -170,13 +171,17 @@ Every answer of the chip is read up to its end and never past it. A cut or stran
 
 What a browser sends is refused unless it is in the one form that CTAP allows. The name of a website may hold only the letters that browsers send, so nothing else reaches the person.
 
+### A service with little power
+
+The service has a user of its own and no rights of the administrator. systemd leaves it two devices, the system bus and one folder. It has no network and does not see the files of any person.
+
 ### The list survives a power cut
 
 The passkeys of a person are written whole or not at all. The tests cut a write in the middle and fill the disk, and the old list is still there each time. A real power cut was not tried.
 
 ### Rules with a proof
 
-[Lean](proofs/PasskeyProofs/) shows on a model that reading stays inside the answer, that no number changes on its way into a signature, that a message cut into packets arrives whole, and that nobody reaches the list of another person. [Anneal](proofs/anneal/) checks the compiled Rust of four decisions: whether an answer of the chip may be used, whether a request is only a silent look, which passkeys a website is offered, and what counts as a yes of the person.
+[Lean](proofs/PasskeyProofs/) shows on a model that nothing is signed as confirmed without a yes, that reading stays inside the answer, that no number changes on its way into a signature, that a message cut into packets arrives whole, and that nobody reaches the list of another person. [Anneal](proofs/anneal/) checks the compiled Rust of five decisions: whether an answer of the chip may be used, whether a request is only a silent look, which passkeys a website is offered, what counts as a yes of the person, and when the next account may follow without a new question.
 
 ---
 
@@ -206,7 +211,7 @@ This was not tried on a real chip yet.
 
 ## When not to use beonux-passkey
 
-Do not use it for your accounts yet: there is no program, and it was never tried on a real chip. Use a security key or a phone.
+Do not use it for your accounts yet: no browser was tried with it, and no real chip. Use a security key or a phone.
 
 ---
 
@@ -223,7 +228,7 @@ make coverage
 
 ## Security
 
-The library forbids unsafe code and opens nothing by itself. [The design](docs/DESIGN.md#what-it-does-not-protect-from) says what passkeys on a computer do not protect from. Use the [security policy](SECURITY.md) for vulnerability reports.
+The code forbids `unsafe`. The library opens nothing by itself, and the program opens only the devices and the folder that it is given. [The design](docs/DESIGN.md#what-it-does-not-protect-from) says what passkeys on a computer do not protect from. Use the [security policy](SECURITY.md) for vulnerability reports.
 
 ---
 

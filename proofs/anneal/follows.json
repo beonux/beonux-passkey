@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "compilation": {"source_root": "../../src/service", "crate_root": "follows.rs", "crate_name": "follows", "edition": "2021", "source_files": ["follows.rs"]},
+  "scope": {"kind": "selected_unit", "roots": ["follows"]},
+  "proof": {"source_root": "follows", "sources": [
+    {"module": "Spec", "path": "Spec.lean", "role": "specification"},
+    {"module": "Proof", "path": "Proof.lean", "role": "proof"}]}
+}

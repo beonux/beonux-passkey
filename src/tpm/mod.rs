@@ -130,14 +130,20 @@ const SIGNING: [u8; 20] = [
 const NO_POINT: [u8; 4] = [0; 4];
 
 /// A TPM, or anything that answers like one.
-#[derive(Debug)]
-pub struct Tpm<Device> {
-    device: Device,
+pub struct Tpm {
+    device: Box<dyn Device>,
 }
 
-impl<Device: Read + Write> Tpm<Device> {
+/// What a TPM is spoken to through.
+trait Device: Read + Write + Send {}
+
+impl<Any: Read + Write + Send> Device for Any {}
+
+impl Tpm {
     /// Speaks to `device`, for example `/dev/tpmrm0` opened to read and write.
-    pub fn new(device: Device) -> Self {
+    #[must_use]
+    pub fn new(device: impl Read + Write + Send + 'static) -> Self {
+        let device = Box::new(device);
         Self { device }
     }
 

@@ -1,0 +1,249 @@
+// SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
+//! The service: it takes the packets of the browsers, asks the person, and
+//! lets the TPM sign.
+//!
+//! [`Service`] gets the time from outside and opens no device, so each case
+//! can be tested. [`run`] is the loop around it.
+
+mod follows;
+mod keys;
+mod run;
+pub mod uhid;
+
+pub use run::run;
+
+use crate::ctap::{answer, Refusal, Request};
+use crate::hid::{Link, Packet, Task};
+use crate::list::Store;
+use crate::person::{Asking, Bus, Person, Question};
+use crate::tpm::Tpm;
+use follows::follows;
+use keys::{Failed, Keys, Rest, Wish};
+use std::time::{Duration, Instant};
+
+/// How long the person has to answer.
+pub const TO_ANSWER: Duration = Duration::from_secs(60);
+/// How often the service must be woken while something is open.
+pub const STEP: Duration = Duration::from_millis(100);
+
+const TO_CONTINUE: Duration = Duration::from_millis(500);
+const TO_CHOOSE: Duration = Duration::from_secs(30);
+const TO_LOOK: Duration = Duration::from_secs(1);
+
+/// A request that waits for the person.
+struct Open {
+    number: u64,
+    channel: u32,
+    person: Person,
+    asking: Asking,
+    wish: Wish,
+    since: Instant,
+    looked: Instant,
+}
+
+/// The other accounts of the last sign-in.
+struct Others {
+    channel: u32,
+    person: Person,
+    rest: Rest,
+    since: Instant,
+}
+
+/// The security key in software.
+pub struct Service {
+    link: Link,
+    bus: Bus,
+    keys: Keys,
+    open: Option<Open>,
+    others: Option<Others>,
+    heard: Instant,
+}
+
+impl Service {
+    /// Uses these three; nothing is asked of them yet.
+    #[must_use]
+    pub fn new(tpm: Tpm, store: Store, bus: Bus, now: Instant) -> Self {
+        Self {
+            link: Link::default(),
+            bus,
+            keys: Keys { tpm, store },
+            open: None,
+            others: None,
+            heard: now,
+        }
+    }
+
+    /// Takes a packet of a program, and gives the packets to send back.
+    pub fn packet(&mut self, packet: &Packet, now: Instant) -> Vec<Packet> {
+        let before = self.link.arrived();
+        let reply = self.link.receive(packet);
+        // Other programs that talk do not keep a stopped message alive.
+        if self.link.arrived() != before {
+            self.heard = now;
+        }
+        let mut out = reply.packets;
+        out.extend(match reply.task {
+            None => Vec::new(),
+            Some(Task::Begin {
+                number,
+                channel,
+                message,
+            }) => self.begin(number, channel, &message, now),
+            Some(Task::Cancel { number }) => self.end(number, Err(Refusal::Cancelled)),
+            Some(Task::Forget { .. }) => {
+                self.open = None;
+                Vec::new()
+            }
+        });
+        out
+    }
+
+    /// No program listens any more: nobody would hear an answer, so the
+    /// question to the person ends too.
+    pub fn closed(&mut self) {
+        self.link = Link::default();
+        self.open = None;
+        self.others = None;
+    }
+
+    /// Must be called every [`STEP`]. Gives the packets to send.
+    pub fn step(&mut self, now: Instant) -> Vec<Packet> {
+        if now.duration_since(self.heard) > TO_CONTINUE {
+            let stopped = self.link.expire();
+            if !stopped.is_empty() {
+                return stopped;
+            }
+        }
+        let Some(mut open) = self.open.take() else {
+            return Vec::new();
+        };
+        match open.look(&self.bus, now) {
+            Ok(None) => {
+                self.open = Some(open);
+                self.link.waiting()
+            }
+            Ok(Some(())) => {
+                let number = open.number;
+                let answer = self.fulfil(open, now);
+                self.end(number, answer)
+            }
+            Err(refusal) => self.end(open.number, Err(refusal)),
+        }
+    }
+
+    fn end(&mut self, number: u64, answer: Result<Vec<u8>, Refusal>) -> Vec<Packet> {
+        self.open = None;
+        let message = answer.unwrap_or_else(Refusal::message);
+        self.link.answer(number, &message)
+    }
+
+    /// Starts a request. Most are answered at once.
+    fn begin(&mut self, number: u64, channel: u32, message: &[u8], now: Instant) -> Vec<Packet> {
+        let others = self.others.take();
+        let answer = match Request::read(message) {
+            Ok(Request::About) => Ok(answer::about()),
+            Ok(Request::Next) => self.next(others, channel, now),
+            Ok(Request::Make(made)) => self.ask(number, channel, Wish::Make(made), now),
+            Ok(Request::SignIn(asked)) => self.ask(number, channel, Wish::SignIn(asked), now),
+            Err(refusal) => Err(refusal),
+        };
+        if self.open.is_some() {
+            return self.link.waiting();
+        }
+        self.end(number, answer)
+    }
+
+    /// Asks the person, unless the answer is known without them.
+    fn ask(
+        &mut self,
+        number: u64,
+        channel: u32,
+        wish: Wish,
+        now: Instant,
+    ) -> Result<Vec<u8>, Refusal> {
+        let person = self.bus.person().map_err(failed)?;
+        let person = person.ok_or(Refusal::NotAllowed)?;
+        if let Some(answer) = self.keys.at_once(person.owner, &wish)? {
+            return Ok(answer);
+        }
+        let (question, website) = match &wish {
+            Wish::Make(made) => (Question::Make, &made.website),
+            Wish::SignIn(asked) => (Question::SignIn, &asked.website),
+        };
+        let asking = self.bus.ask(&person, question, website).map_err(failed)?;
+        self.open = Some(Open {
+            number,
+            channel,
+            person,
+            asking,
+            wish,
+            since: now,
+            looked: now,
+        });
+        Ok(Vec::new())
+    }
+
+    /// Does what the person said yes to.
+    fn fulfil(&mut self, open: Open, now: Instant) -> Result<Vec<u8>, Refusal> {
+        let asked = match open.wish {
+            Wish::Make(made) => return Ok(self.keys.make(open.person.owner, made)?),
+            Wish::SignIn(asked) => asked,
+        };
+        let (answer, rest) = self.keys.sign_in(open.person.owner, &asked)?;
+        self.others = rest.map(|rest| Others {
+            channel: open.channel,
+            person: open.person,
+            rest,
+            since: now,
+        });
+        Ok(answer)
+    }
+
+    /// The next account of the last sign-in, for the same program and person.
+    fn next(
+        &mut self,
+        others: Option<Others>,
+        channel: u32,
+        now: Instant,
+    ) -> Result<Vec<u8>, Refusal> {
+        let mut others = others.ok_or(Refusal::NotAllowed)?;
+        let person = self.bus.person().map_err(failed)?;
+        let same = person.as_ref() == Some(&others.person);
+        let soon = now.duration_since(others.since) <= TO_CHOOSE;
+        if !follows(others.channel == channel, same, soon) {
+            return Err(Refusal::NotAllowed);
+        }
+        let answer = self.keys.next(&mut others.rest)?;
+        others.since = now;
+        self.others = Some(others);
+        Ok(answer)
+    }
+}
+
+impl Open {
+    /// Looks whether the person has answered. `None` means: not yet.
+    fn look(&mut self, bus: &Bus, now: Instant) -> Result<Option<()>, Refusal> {
+        match self.asking.answer(bus).map_err(failed)? {
+            Some(true) => return Ok(Some(())),
+            Some(false) => return Err(Refusal::OperationDenied),
+            None => {}
+        }
+        if now.duration_since(self.since) > TO_ANSWER {
+            return Err(Refusal::UserActionTimeout);
+        }
+        if now.duration_since(self.looked) > TO_LOOK {
+            self.looked = now;
+            if !self.asking.present(bus).map_err(failed)? {
+                return Err(Refusal::OperationDenied);
+            }
+        }
+        Ok(None)
+    }
+}
+
+/// Says in the journal what went wrong. No website and no account is named.
+fn failed(error: std::io::Error) -> Refusal {
+    Failed::from(error).into()
+}

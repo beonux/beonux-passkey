@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Only the service may show Linux a security key made in software.
+SUBSYSTEM=="misc", KERNEL=="uhid", GROUP="beonux-passkey", MODE="0660", OPTIONS+="static_node=uhid"

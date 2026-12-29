@@ -3,7 +3,6 @@
 
 //! A TPM in software, for the tests and the benchmarks: `swtpm`.
 
-use beonux_passkey::tpm::Tpm;
 use std::os::unix::net::UnixStream;
 use std::path::PathBuf;
 use std::process::{Child, Command};
@@ -31,10 +30,11 @@ impl Swtpm {
         Self { program, folder }
     }
 
-    pub fn connect(&self) -> Tpm<UnixStream> {
+    /// The line to it.
+    pub fn socket(&self) -> UnixStream {
         for _ in 0..200 {
             if let Ok(socket) = UnixStream::connect(self.folder.join("tpm")) {
-                return Tpm::new(socket);
+                return socket;
             }
             thread::sleep(Duration::from_millis(20));
         }

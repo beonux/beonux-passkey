@@ -3,9 +3,9 @@
 
 //! Passkeys kept on the computer, in its security chip.
 //!
-//! These are the first four steps of `docs/DESIGN.md`: the language of the
-//! TPM, the language of the browser, the list of passkeys and the question to
-//! the person.
+//! `docs/DESIGN.md` says how the parts work together: the language of the TPM
+//! and of the browser, the list of passkeys, the question to the person, and
+//! the service that joins them.
 //!
 //! ```no_run
 //! use beonux_passkey::tpm::{Error, Tpm};
@@ -24,4 +24,5 @@ pub mod ctap;
 pub mod hid;
 pub mod list;
 pub mod person;
+pub mod service;
 pub mod tpm;

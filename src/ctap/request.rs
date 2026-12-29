@@ -244,8 +244,8 @@ fn user(value: &Value<'_>) -> Result<User, Refusal> {
         return Err(Refusal::InvalidParameter);
     }
     let name = |key| {
-        let name = value.get(&Value::Text(key)).map(text).transpose()?;
-        Ok(name.map(shortened))
+        let name = value.get(&Value::Text(key)).map(text).transpose();
+        name.map(|name| name.map(shortened))
     };
     Ok(User {
         id: id.to_vec(),
