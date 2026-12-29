@@ -22,6 +22,7 @@ fmt:
 
 lint:
 	@cargo clippy --all-targets --locked -- -D warnings
+	@cargo clippy --manifest-path fuzz/Cargo.toml --locked -- -D warnings
 
 doc:
 	@RUSTDOCFLAGS='-D warnings' cargo doc --no-deps --locked
@@ -50,7 +51,7 @@ bench:
 	@cargo bench --locked
 
 fuzz:
-	@for target in answer events list message packets; do \
+	@for target in answer events list message packets page; do \
 		cargo +nightly fuzz run $$target -- -max_total_time=20 -max_len=4000 || exit 1; \
 	done
 
