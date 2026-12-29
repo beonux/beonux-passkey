@@ -53,7 +53,11 @@ The service shows the kernel a security key, through `/dev/uhid`. Browsers then 
 
 The service asks polkit, for the session in front of the screen, with a rule that wants the person's own password each time and does not remember it. The window, the fingerprint reader and the lock after wrong passwords are those of the system. No password passes through this program.
 
+The rule says no to every session that is not in front of the screen, and to every session from another computer. Only the user of the service may ask polkit this question.
+
 A request ends when the session is no longer in front of the screen.
+
+A long name can deceive: `bank.com.login.example.org` belongs to `example.org`. The window shows the whole name on a line of its own and never cuts it, least of all at the end, which says whose website it is.
 
 ### The keys
 
@@ -109,7 +113,7 @@ Each step ends with tests, and the next one starts when it is green.
 3. The list of passkeys: written whole or not at all, one owner for each entry.
 4. The question through polkit, and the end of a request when the session changes.
 5. The service, with its own user and its limits in systemd.
-6. Chrome and Firefox in a test machine with a TPM.
+6. Chrome and Firefox in a test machine with a TPM, and the window with a name of 253 characters.
 7. The page in System Settings.
 8. A real computer.
 
