@@ -1,8 +1,8 @@
-# Design of beonux-passkey
+# Architecture of beonux-passkey
 
 A passkey replaces the password of a website with a key. Today a person on Beonux keeps that key on a security key or a phone. With beonux-passkey the computer keeps it, inside its security chip (TPM 2.0), and the person confirms each use with the password or the fingerprint of the computer.
 
-This page says what will be built. The first six of the steps below exist, and the seventh in part.
+This page says how it is built and what must hold. What was tried and what is left stands in [the plan](IMPLEMENTATION-PLAN.md), and [the threat model](THREAT_MODEL.md) says what it protects from and what not.
 
 ## What must hold
 
@@ -47,7 +47,7 @@ the part of Linux that asks a person for permission.
 
 ### The browser
 
-The service shows the kernel a security key, through `/dev/uhid`. Browsers then need no change. It speaks CTAP 2.0 with a check of the person built in, so the browser asks for no PIN.
+The service shows the kernel a security key, through `/dev/uhid`. Browsers then need no change. [ADR 0001](adr/0001-a-security-key-in-software.md) says why it is done this way. It speaks CTAP 2.0 with a check of the person built in, so the browser asks for no PIN.
 
 In three places it is stricter than CTAP, or different from it:
 
@@ -79,7 +79,7 @@ A long name can deceive: `bank.com.login.example.org` belongs to `example.org`. 
 
 Each passkey is one P-256 key, made in the TPM. The TPM hands back the private part wrapped under a key that stays inside, and only the service can read the file with it. Hashes and signatures are made by the TPM too, so this program contains no cryptography of its own.
 
-Keys are not tied to the version of the system, so an update does not lose them.
+Keys are not tied to the version of the system, so an update does not lose them. [ADR 0002](adr/0002-not-tied-to-the-system.md) says what that costs.
 
 ### The list
 
@@ -111,12 +111,6 @@ There is one question at a time, for the page or for a browser, so that the pers
 - A computer without TPM 2.0 does not offer this.
 - Apple T2 Macs have no TPM that Linux can use. They keep security keys and phones.
 
-## What it does not protect from
-
-- Root on the computer can ask the TPM to sign.
-- A program of the person can ask for a sign-in, as it can with a USB key. The question then appears and names the website, and the person must refuse.
-- Without disk encryption, a person who takes the disk can read which websites are in the list. They cannot use the keys without this TPM.
-
 ## Not in the first version
 
 - Copies of passkeys on other computers.
@@ -132,18 +126,3 @@ Two tools serve the tests only: `swtpm`, a TPM in software, and `libfuzzer-sys`,
 ## Other projects
 
 The [comparison](COMPARISON.md) says what is different here.
-
-## Steps
-
-Each step ends with tests, and the next one starts when it is green.
-
-1. The language of the TPM: make a key, load it, hash and sign, against `swtpm`. Built.
-2. The language of the browser: CBOR, CTAP HID and the requests of CTAP 2.0, with fuzzing, for these read what others send. Built.
-3. The list of passkeys: written whole or not at all, one owner for each entry. Built.
-4. The question through polkit, and the end of a request when the session changes. Built, and tried in a test machine with Beonux: yes, cancel, no answer, a second question at once, another screen, and a name of 253 characters.
-5. The service, with its own user and its limits in systemd. Built, and tried in a test machine with Beonux and a TPM in software: a new passkey, a sign-in, a second account, a silent look, a cancelled request, a browser that closes, a second person who comes to the screen, and the sign-in screen, where nothing is served. OpenSSL accepted the signatures. A small script stood in for the browser.
-6. Chrome and Firefox in a test machine with a TPM, and the window with a name of 253 characters. Tried with both from Flathub: a new passkey, a second account, a choice between the two, a sign-in that names the passkey, and a no. Also Chrome ending during the question, and Cancel in Firefox. OpenSSL accepted the signatures, and the window showed the whole name. The image of Beonux with the service in it was tried too, on webauthn.io with Chrome: a new passkey, a sign-in, a no, a second passkey for the same account, which the website refused, and a sign-in after a restart.
-7. The page in System Settings, and the end of a list when its account is removed. The service side is built, and tried in a test machine with Beonux: a list that follows changes, a removal with yes and with no, a page that closes during the question, an account that is not at the screen, a home folder that is missing, an account that is removed and its number given to another, and both decisions about an earlier account. The page is part of [System Settings](https://github.com/beonux/beonux-settings), and was tried in an image of Beonux with Chrome and a TPM in software, in English and French.
-8. A real computer.
-
-Lean and Anneal come with the steps they belong to: that no signature leaves without a yes, that an entry never reaches another person, that a list is erased only when its account is known to be gone, and that the readers never go past the end of what they were given.

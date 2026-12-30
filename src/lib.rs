@@ -3,7 +3,7 @@
 
 //! Passkeys kept on the computer, in its security chip.
 //!
-//! `docs/DESIGN.md` says how the parts work together: the language of the TPM
+//! `docs/ARCHITECTURE.md` says how the parts work together: the language of the TPM
 //! and of the browser, the list of passkeys, the question to the person, and
 //! the service that joins them.
 //!

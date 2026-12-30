@@ -60,7 +60,7 @@
 
 ## Install
 
-The first Beonux release, 0.0.1, contains it, for signing in to websites only. That release is not out yet, so there is nothing to install. The service works with Chrome and Firefox in a test machine, and [the design](docs/DESIGN.md) says what follows. Three things were never tried: a real security chip, a real security key beside it, and a fingerprint reader. To read and test the code:
+The first Beonux release, 0.0.1, contains it, for signing in to websites only. That release is not out yet, so there is nothing to install. The service works with Chrome and Firefox in a test machine, and [the plan](docs/IMPLEMENTATION-PLAN.md) says what follows. Three things were never tried: a real security chip, a real security key beside it, and a fingerprint reader. To read and test the code:
 
 ```sh
 git clone --branch feat/v0.0.1 https://github.com/beonux/beonux-passkey.git
@@ -234,13 +234,17 @@ make coverage
 
 ## Security
 
-One small file uses `unsafe`, to ask Linux which account is at the other end of the socket. The rest refuses it. The library opens nothing by itself. The program opens the devices and the folder that it is given, the list of accounts, the file that says who sits at the computer, and its socket, and it starts `busctl` to ask who is signed in. [The design](docs/DESIGN.md#what-it-does-not-protect-from) says what passkeys on a computer do not protect from. Use the [security policy](SECURITY.md) for vulnerability reports.
+One small file uses `unsafe`, to ask Linux which account is at the other end of the socket. The rest refuses it. The library opens nothing by itself. The program opens the devices and the folder that it is given, the list of accounts, the file that says who sits at the computer, and its socket, and it starts `busctl` to ask who is signed in. [The threat model](docs/THREAT_MODEL.md#what-is-not-stopped) says what passkeys on a computer do not protect from. Use the [security policy](SECURITY.md) for vulnerability reports.
 
 ---
 
 ## Documentation
 
-- [The design](docs/DESIGN.md)
+- [User manual](docs/USER-MANUAL.md)
+- [Architecture](docs/ARCHITECTURE.md), and why it is [a security key in software](docs/adr/0001-a-security-key-in-software.md) and [not tied to the system](docs/adr/0002-not-tied-to-the-system.md)
+- [Threat model](docs/THREAT_MODEL.md)
+- [Packaging](docs/PACKAGING.md)
+- [Plan](docs/IMPLEMENTATION-PLAN.md): what was tried and what is left
 - [The socket for System Settings](docs/PAGE.md)
 - [Benchmarks](docs/BENCHMARKS.md)
 - [How to contribute](CONTRIBUTING.md)

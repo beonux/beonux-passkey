@@ -12,3 +12,4 @@ All notable changes to this project will be documented in this file.
 - Add the service, with its user and its limits in systemd. Each person at the screen gets a new security key.
 - Add the socket for System Settings: list and remove passkeys. The list of a removed account is erased, and one from an earlier account waits for an administrator.
 - Let Rust 1.85 build the library, the version of Debian Stable.
+- Add `make install`, a manual, a manual page, a threat model, recipes for Arch and Debian, and a release on trial with a list of its parts.

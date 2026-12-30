@@ -9,4 +9,4 @@
 
 Read on 29 December 2026 from their own pages, and not tried.
 
-A security key or a phone also keeps passkeys, works on several computers, and is what Beonux offers in its first release.
+A security key or a phone also keeps passkeys, works on several computers, and works on Beonux as well.
