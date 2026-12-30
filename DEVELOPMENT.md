@@ -10,4 +10,6 @@
 | `make anneal` | Checks the proof of the compiled Rust | cargo-anneal, then `cargo anneal setup` |
 | `make licences` | Checks that every file names its licence | reuse |
 
+`pre-commit install --hook-type pre-commit --hook-type pre-push` runs the quick checks before each commit and `make test` before each push.
+
 See `AGENTS.md` for repository rules and versioning (`0.0.1` increments).

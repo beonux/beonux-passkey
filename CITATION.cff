@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+cff-version: 1.2.0
+title: beonux-passkey
+message: >-
+  If you refer to beonux-passkey in research or writing, please cite it
+  with these details.
+type: software
+authors:
+  - given-names: Sebastien
+    family-names: Rousseau
+    email: sebastienrousseau@users.noreply.github.com
+repository-code: https://github.com/beonux/beonux-passkey
+url: https://github.com/beonux/beonux-passkey
+abstract: Passkeys kept on the computer, for websites and apps.
+keywords:
+  - passkey
+  - webauthn
+  - tpm
+  - rust
+  - beonux
+license:
+  - MIT
+  - Apache-2.0
+version: 0.0.1
