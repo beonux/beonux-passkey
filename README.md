@@ -133,7 +133,7 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | Person | Ask for the fingerprint | Not tried yet |
 | List | Keep the passkeys of each person apart | Tested with files |
 | List | List and remove passkeys through a local socket | Tried in a test machine |
-| List | The page in System Settings | Not built yet |
+| List | The page in System Settings | Tried in an image of Beonux with a chip in software |
 
 ---
 
