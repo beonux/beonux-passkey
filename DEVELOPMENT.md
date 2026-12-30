@@ -5,6 +5,7 @@
 | `make test` | Format, lints, documentation, licences of crates, complexity, pages, tests | cargo-deny, rust-code-analysis-cli, swtpm, openssl |
 | `make coverage` | Fails below 100 percent of lines, functions and regions | cargo-llvm-cov, swtpm, openssl |
 | `make bench` | Times each public step | Rust, swtpm |
+| `make seeds` | Replays every kept input through its fuzz target | a C++ compiler |
 | `make fuzz` | Runs the fuzz target for a minute | nightly Rust, cargo-fuzz |
 | `make lean` | Checks the proofs of the rules | Lean, by elan |
 | `make anneal` | Checks the proof of the compiled Rust | cargo-anneal, then `cargo anneal setup` |

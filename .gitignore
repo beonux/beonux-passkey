@@ -4,15 +4,5 @@ fuzz/artifacts/
 fuzz/coverage/
 *.swp
 .DS_Store
-# Only the named seeds are kept; a fuzz run adds many more.
-fuzz/corpus/*/*
-!fuzz/corpus/answer/key
-!fuzz/corpus/answer/signature
-!fuzz/corpus/events/packet
-!fuzz/corpus/events/report
-!fuzz/corpus/list/one
-!fuzz/corpus/message/make
-!fuzz/corpus/message/sign-in
-!fuzz/corpus/packets/hello
-!fuzz/corpus/page/one
-!fuzz/corpus/page/remove
+# What a fuzz run finds. scripts/check_seeds.sh replays what is kept in fuzz/corpus.
+fuzz/found/

@@ -4,14 +4,15 @@
 # make test      everything that must pass before a push; CI runs the same
 # make coverage  every line, function and region is reached by a test
 # make bench     how long each public step takes
+# make seeds     every kept input once through its fuzz target, with normal Rust
 # make fuzz      build the fuzz target and run it for a minute (nightly)
 # make lean      what is proved about the rules, checked by Lean
 # make anneal    what is proved about the compiled Rust, checked by Anneal
 # make licences  every file names its licence (reuse)
 
-.PHONY: check test fmt lint doc deny complexity dependencies names pages coverage bench fuzz lean anneal licences clean
+.PHONY: check test fmt lint doc deny complexity dependencies names pages coverage bench seeds fuzz lean anneal licences clean
 
-test: check
+test: check seeds
 	@cargo test --locked
 
 check: fmt lint doc deny complexity dependencies names pages
@@ -53,9 +54,14 @@ coverage:
 bench:
 	@cargo bench --locked
 
+seeds:
+	@bash scripts/check_seeds.sh
+
 fuzz:
 	@for target in answer events list message packets page; do \
-		cargo +nightly fuzz run $$target -- -max_total_time=20 -max_len=4000 || exit 1; \
+		mkdir -p fuzz/found/$$target; \
+		cargo +nightly fuzz run $$target fuzz/found/$$target fuzz/corpus/$$target -- \
+			-max_total_time=20 -max_len=4000 || exit 1; \
 	done
 
 lean:
