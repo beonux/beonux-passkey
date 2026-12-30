@@ -19,8 +19,13 @@ env:
 
 jobs:
   check:
-    name: make test
-    runs-on: ubuntu-latest
+    # Macs with M1 and M2 have ARM processors.
+    name: make test (${{ matrix.system }})
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.system }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
