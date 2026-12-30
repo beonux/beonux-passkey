@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 
 # make test      everything that must pass before a push; CI runs the same
+# make install   put the service, what the system needs for it and the manual page under DESTDIR
 # make coverage  every line, function and region is reached by a test
 # make bench     how long each public step takes
 # make seeds     every kept input once through its fuzz target, with normal Rust
@@ -10,10 +11,27 @@
 # make anneal    what is proved about the compiled Rust, checked by Anneal
 # make licences  every file names its licence (reuse)
 
-.PHONY: check test fmt lint doc deny complexity dependencies names pages coverage bench seeds fuzz lean anneal licences clean
+.PHONY: check test build install verify-install fmt lint doc deny complexity dependencies names pages coverage bench seeds fuzz lean anneal licences clean
 
 test: check seeds
 	@cargo test --locked
+
+build:
+	@cargo build --release --locked
+
+# systemd, polkit and udev look in these folders, so there is no other prefix.
+install: build
+	@install -Dm0755 target/release/beonux-passkeyd "$(DESTDIR)/usr/lib/beonux/beonux-passkeyd"
+	@install -Dm0644 data/beonux-passkey.service "$(DESTDIR)/usr/lib/systemd/system/beonux-passkey.service"
+	@install -Dm0644 data/beonux-passkey.sysusers "$(DESTDIR)/usr/lib/sysusers.d/beonux-passkey.conf"
+	@install -Dm0644 data/70-beonux-passkey.rules "$(DESTDIR)/usr/lib/udev/rules.d/70-beonux-passkey.rules"
+	@install -Dm0644 data/org.beonux.passkey.policy "$(DESTDIR)/usr/share/polkit-1/actions/org.beonux.passkey.policy"
+	@install -Dm0644 man/beonux-passkeyd.8 "$(DESTDIR)/usr/share/man/man8/beonux-passkeyd.8"
+	@install -Dm0644 -t "$(DESTDIR)/usr/share/licenses/beonux-passkey" LICENSES/MIT.txt LICENSES/Apache-2.0.txt
+
+verify-install:
+	@$(MAKE) --no-print-directory install DESTDIR="$(CURDIR)/target/stage"
+	@python3 -I scripts/check_install.py target/stage
 
 check: fmt lint doc deny complexity dependencies names pages
 
@@ -45,8 +63,8 @@ pages:
 	@python3 scripts/check-readme.py
 	@python3 scripts/check-name.py
 	@python3 scripts/check-diagrams.py
-	@grep -qx "version: $$(sed -n 's/^version = "\(.*\)"$$/\1/p' Cargo.toml | head -1)" CITATION.cff \
-		|| { echo "CITATION.cff names another version than Cargo.toml"; exit 1; }
+	@python3 -I scripts/check_links.py
+	@python3 -I scripts/check_versions.py
 
 coverage:
 	@cargo llvm-cov --locked --fail-under-lines 100 --fail-under-functions 100 --fail-under-regions 100

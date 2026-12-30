@@ -1,0 +1,68 @@
+.\" SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
+.\" SPDX-License-Identifier: MIT OR Apache-2.0
+.TH BEONUX-PASSKEYD 8 2026-12-30 "beonux-passkey 0.0.1" "System Administration"
+.SH NAME
+beonux-passkeyd \- keep passkeys for websites in the security chip
+.SH SYNOPSIS
+.B /usr/lib/beonux/beonux-passkeyd
+.I UHID TPM SEAT PASSWD SOCKET FOLDER
+.SH DESCRIPTION
+The service shows Linux a security key made in software, so browsers find it without a change.
+The TPM 2.0 of the computer makes the keys and signs with them.
+Before each new passkey and each sign-in the service asks the person in front of the screen, through polkit.
+.PP
+systemd starts it, by
+.BR beonux-passkey.service .
+It has no options and no paths of its own: without all six it opens nothing and ends.
+.SH ARGUMENTS
+.TP
+.I UHID
+Where the security key is made, usually
+.IR /dev/uhid .
+.TP
+.I TPM
+The security chip, usually
+.IR /dev/tpmrm0 .
+.TP
+.I SEAT
+The file of logind that says who is in front of the screen, usually
+.IR /run/systemd/seats/seat0 .
+.TP
+.I PASSWD
+The list of accounts, usually
+.IR /etc/passwd .
+A list of passkeys is erased only when this file is whole and does not name its account.
+.TP
+.I SOCKET
+Where System Settings asks for the list, usually
+.IR /run/beonux-passkey/page.sock .
+.TP
+.I FOLDER
+Where the lists are kept, usually
+.IR /var/lib/beonux-passkey .
+.SH FILES
+.TP
+.I /usr/lib/udev/rules.d/70\-beonux\-passkey.rules
+Lets the user of the service open
+.IR /dev/uhid .
+.TP
+.I /usr/share/polkit\-1/actions/org.beonux.passkey.policy
+The questions, in English and French.
+.SH EXIT STATUS
+The program ends with 1 when it cannot open one of the six, or when a device is gone.
+systemd then starts it again.
+.SH DIAGNOSTICS
+.B journalctl \-u beonux\-passkey
+says what broke.
+It names no website and no account.
+.SH NOTES
+The keys never leave this TPM.
+When it is cleared or broken, they are gone.
+.PP
+The service was never tried on a real chip, only on one in software.
+.SH REPORTING BUGS
+https://github.com/beonux/beonux-passkey/issues
+.SH SEE ALSO
+.BR busctl (1),
+.BR polkit (8),
+.BR systemd\-sysusers (8)

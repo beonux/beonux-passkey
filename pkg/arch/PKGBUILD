@@ -1,0 +1,42 @@
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Maintainer: Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
+pkgname=beonux-passkey
+pkgver=0.0.1
+pkgrel=1
+pkgdesc='Keep passkeys for websites in the security chip of the computer'
+arch=('x86_64' 'aarch64')
+url='https://github.com/beonux/beonux-passkey'
+license=('MIT OR Apache-2.0')
+# tpm2-tss brings the group that may use the chip.
+depends=('gcc-libs' 'glibc' 'polkit' 'systemd' 'tpm2-tss')
+makedepends=('cargo')
+checkdepends=('openssl' 'swtpm')
+# Cargo strips the program.
+options=('!debug' '!lto')
+source=("$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
+# scripts/release.sh writes the checksum of a release into its own copy of this file.
+sha256sums=('SKIP')
+
+export CARGO_NET_OFFLINE=true
+
+# No folder of the computer that builds stays in the program.
+_enter() {
+    cd "$srcdir/$pkgname-$pkgver"
+    export RUSTFLAGS="--remap-path-prefix=$srcdir=/usr/src"
+}
+
+build() {
+    _enter
+    make build
+}
+
+check() {
+    _enter
+    cargo test --frozen
+}
+
+package() {
+    _enter
+    make install DESTDIR="$pkgdir"
+}

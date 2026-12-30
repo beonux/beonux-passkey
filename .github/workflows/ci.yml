@@ -40,6 +40,7 @@ jobs:
       # A TPM in software. The owner approved it for the tests, 29 December 2026.
       - run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends swtpm
       - run: make test
+      - run: make verify-install
 
   # Every line, function and region is reached by a test, or this fails.
   coverage:

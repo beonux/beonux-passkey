@@ -1,0 +1,15 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Make the user of the service, and let systemd and udev read the new files. It does not turn the
+# service on. There is no script for the removal: the passkeys must stay.
+set -e
+if [ "$1" = configure ]; then
+    systemd-sysusers beonux-passkey.conf
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload
+        udevadm control --reload
+        udevadm trigger --subsystem-match=misc --sysname-match=uhid
+    fi
+fi

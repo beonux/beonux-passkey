@@ -1,0 +1,16 @@
+Source: beonux-passkey
+Section: admin
+Priority: optional
+Maintainer: Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
+Build-Depends: cargo (>= 1.85) | rustup, openssl <!nocheck>, swtpm <!nocheck>
+Standards-Version: 4.7.2
+Homepage: https://github.com/beonux/beonux-passkey
+Rules-Requires-Root: no
+
+Package: beonux-passkey
+Architecture: amd64 arm64
+Depends: ${shlibs:Depends}, polkitd, systemd, tpm-udev, udev
+Description: keep passkeys for websites in the security chip of the computer
+ The service shows browsers a security key made in software. The TPM 2.0 of the
+ computer makes the keys and signs, and each use asks the person for the
+ password of the computer. The passkeys stay on this computer only.
