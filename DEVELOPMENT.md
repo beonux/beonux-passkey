@@ -12,4 +12,6 @@
 
 `pre-commit install --hook-type pre-commit --hook-type pre-push` runs the quick checks before each commit and `make test` before each push.
 
+An editor that knows containers opens `.devcontainer`, which has all that these commands need except Lean and the fuzzers.
+
 See `AGENTS.md` for repository rules and versioning (`0.0.1` increments).
