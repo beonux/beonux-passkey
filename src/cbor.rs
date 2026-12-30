@@ -115,12 +115,12 @@ fn write_all<'v, 'a: 'v>(out: &mut Vec<u8>, values: impl IntoIterator<Item = &'v
     }
 }
 
-/// Below zero, CBOR counts from -1: the bits are turned round.
+/// Below zero, CBOR counts from -1: -1 is 0, and -2 is 1.
 fn signed_head(out: &mut Vec<u8>, number: i64) {
     if number < 0 {
-        head(out, BELOW_ZERO, !number.cast_unsigned());
+        head(out, BELOW_ZERO, number.unsigned_abs() - 1);
     } else {
-        head(out, NUMBER, number.cast_unsigned());
+        head(out, NUMBER, number.unsigned_abs());
     }
 }
 

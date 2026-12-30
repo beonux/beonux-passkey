@@ -2,7 +2,7 @@
 name = "beonux-passkey"
 version = "0.0.1"
 edition = "2021"
-rust-version = "1.89.0"
+rust-version = "1.85"
 description = "Passkeys kept on the computer, for websites and apps"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/beonux/beonux-passkey"
