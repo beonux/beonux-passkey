@@ -59,7 +59,7 @@
 
 ## Install
 
-There is nothing to install yet. The service works with Chrome and Firefox in a test machine, and [the design](docs/DESIGN.md) says what follows. The first Beonux release does not contain it.
+The first Beonux release, 0.0.1, contains it, for signing in to websites only. That release is not out yet, so there is nothing to install. The service works with Chrome and Firefox in a test machine, and [the design](docs/DESIGN.md) says what follows. Three things were never tried: a real security chip, a real security key beside it, and a fingerprint reader. To read and test the code:
 
 ```sh
 git clone --branch feat/v0.0.1 https://github.com/beonux/beonux-passkey.git
@@ -127,6 +127,7 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | Security chip | Make a key, sign, hash | Tested with a chip in software |
 | Browser | Read requests, write answers | Tried with Chrome and Firefox in a test machine |
 | Browser | Appear as a security key | Tried in a test machine |
+| Website | Make a passkey, sign in, and sign in again after a restart | Tried on webauthn.io with Chrome in a test machine |
 | Person | Ask for the password | Tried in a test machine |
 | Person | Ask for the fingerprint | Not tried yet |
 | List | Keep the passkeys of each person apart | Tested with files |
