@@ -3,6 +3,9 @@
 
 //! No damaged file makes the program stop, and a list that is accepted is
 //! written back byte for byte the same.
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
 #![no_main]
 
 use beonux_passkey::list::List;

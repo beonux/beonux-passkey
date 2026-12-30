@@ -3,6 +3,9 @@
 
 //! No message of a browser makes the program stop, and what is accepted is
 //! written back byte for byte the same.
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
 #![no_main]
 
 use beonux_passkey::cbor::Value;

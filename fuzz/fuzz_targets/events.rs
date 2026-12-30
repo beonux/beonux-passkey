@@ -3,6 +3,9 @@
 
 //! No message of `/dev/uhid` makes the program stop, a packet is what came
 //! after the number of the report, and an answer names what was asked.
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
 #![no_main]
 
 use beonux_passkey::service::uhid::{self, Event};

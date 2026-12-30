@@ -4,6 +4,9 @@
 //! The service that keeps passkeys on this computer:
 //! `beonux-passkeyd UHID TPM SEAT PASSWD SOCKET FOLDER`.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use beonux_passkey::list::{Accounts, Store};
 use beonux_passkey::person::Bus;
 use beonux_passkey::service::{run, Around, Service};

@@ -4,6 +4,9 @@
 //! Asks the person in front of the screen, to try the policy by hand:
 //! `ask WEBSITE [SECONDS]`. Without an answer the question goes away again.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use beonux_passkey::person::{About, Asking, Bus, Question};
 use std::io;
 use std::time::{Duration, Instant};

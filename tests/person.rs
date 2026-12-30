@@ -4,6 +4,9 @@
 //! Who is in front of the screen, and their answer. A script stands in for
 //! `busctl`; `examples/ask.rs` tries the real one.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 mod bus;
 
 use beonux_passkey::person::{About, Asking, Bus, Person, Question};

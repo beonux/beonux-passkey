@@ -4,6 +4,9 @@
 //! The form of messages: every right one comes back the same, and every
 //! other way to write it is refused.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use beonux_passkey::cbor::{Malformed, Value};
 use Value::{Bool, Bytes, List, Map, Number, Other, Text};
 

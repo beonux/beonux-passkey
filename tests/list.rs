@@ -3,6 +3,9 @@
 
 //! The list of passkeys, and the files it is kept in.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 mod accounts;
 
 use accounts::{accounts, home};

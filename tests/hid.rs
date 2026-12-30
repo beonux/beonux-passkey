@@ -3,6 +3,9 @@
 
 //! Packets between programs and the security key.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use beonux_passkey::hid::{Link, Packet, Reply, Task, LONGEST};
 
 const EVERYONE: u32 = 0xFFFF_FFFF;

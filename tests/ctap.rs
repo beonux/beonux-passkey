@@ -3,6 +3,9 @@
 
 //! What browsers ask, right and wrong, and the answers.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use beonux_passkey::cbor::Value;
 use beonux_passkey::ctap::answer::{self, Account, NewKey, Person, AAGUID};
 use beonux_passkey::ctap::{Refusal, Request, User};

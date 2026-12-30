@@ -4,6 +4,9 @@
 //! The language of the TPM, spoken with `swtpm`. OpenSSL says whether the
 //! hashes and signatures are right.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 mod common;
 mod openssl;
 

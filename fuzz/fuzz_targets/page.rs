@@ -3,6 +3,9 @@
 
 //! Lines of a page, and lists shown to it: whatever a website chose as a
 //! name, each passkey stays one line with five parts.
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
 #![no_main]
 
 use beonux_passkey::list::{Kept, List};

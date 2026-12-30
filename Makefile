@@ -35,6 +35,7 @@ complexity:
 
 names:
 	@python3 -I scripts/check_names.py
+	@python3 -I scripts/check_unsafe.py src/page/peer.rs
 
 dependencies:
 	@python3 -I scripts/dependency_check.py

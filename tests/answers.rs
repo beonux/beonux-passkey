@@ -3,6 +3,9 @@
 
 //! Answers that no working TPM gives: cut, too long, of another kind.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use beonux_passkey::tpm::wire::{sized, Reader};
 use beonux_passkey::tpm::{Error, Key, Signature, Tpm, MOST_TO_HASH};
 use std::collections::VecDeque;

@@ -3,6 +3,9 @@
 
 //! No packets make the program stop, and each packet that is sent carries the
 //! channel of a program.
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
 #![no_main]
 
 use beonux_passkey::hid::{Link, Task};

@@ -4,6 +4,9 @@
 //! The whole way of a request: packets of a browser, the question, a TPM in
 //! software, and the answer.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 #[path = "../accounts/mod.rs"]
 mod accounts;
 #[path = "../bus/mod.rs"]

@@ -4,6 +4,9 @@
 //! How long each step takes. The first four use `swtpm`, a TPM in software; a
 //! real chip is much slower, and `make bench` shows what this program adds.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 #[path = "../tests/accounts/mod.rs"]
 mod accounts;
 #[path = "../tests/bus/mod.rs"]

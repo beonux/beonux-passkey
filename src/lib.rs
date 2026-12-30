@@ -19,6 +19,9 @@
 //! }
 //! ```
 
+#![deny(unsafe_code)]
+#![warn(missing_docs)]
+
 pub mod cbor;
 pub mod ctap;
 pub mod hid;
