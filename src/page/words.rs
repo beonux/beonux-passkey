@@ -76,7 +76,7 @@ impl Request {
     /// Reads a line, which ends with a line break. Nothing else is accepted.
     #[must_use]
     pub fn read(line: &[u8]) -> Option<Self> {
-        match str::from_utf8(line).ok()?.strip_suffix('\n')? {
+        match std::str::from_utf8(line).ok()?.strip_suffix('\n')? {
             "list" => Some(Self::List),
             "keep earlier" => Some(Self::Do(Wanted::Adopt)),
             "erase earlier" => Some(Self::Do(Wanted::Erase)),
@@ -107,11 +107,12 @@ fn number(text: &str) -> Option<[u8; 32]> {
         b'a'..=b'f' => Some(byte - b'a' + 10),
         _ => None,
     };
-    let (pairs, []) = text.as_bytes().as_chunks() else {
+    let pairs = text.as_bytes().chunks_exact(2);
+    if !pairs.remainder().is_empty() {
         return None;
-    };
-    let byte = |&[high, low]: &[u8; 2]| Some(digit(high)? << 4 | digit(low)?);
-    let bytes: Option<Vec<u8>> = pairs.iter().map(byte).collect();
+    }
+    let byte = |pair: &[u8]| Some(digit(pair[0])? << 4 | digit(pair[1])?);
+    let bytes: Option<Vec<u8>> = pairs.map(byte).collect();
     bytes?.try_into().ok()
 }
 

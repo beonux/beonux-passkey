@@ -11,3 +11,4 @@ All notable changes to this project will be documented in this file.
 - Add the question to the person, through polkit. The one that erases a passkey names the website and the account.
 - Add the service, with its user and its limits in systemd. Each person at the screen gets a new security key.
 - Add the socket for System Settings: list and remove passkeys. The list of a removed account is erased, and one from an earlier account waits for an administrator.
+- Let Rust 1.85 build the library, the version of Debian Stable.
