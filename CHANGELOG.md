@@ -12,6 +12,9 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
 
+- [COMPARISON.md](docs/COMPARISON.md) has the steps for people who come from another place for passkeys.
+- CI checks the form of every page.
+- The tests also pass when root runs them, as in the containers that build a package.
 - `make install` takes a `PREFIX`, and `make uninstall` takes everything away again.
 - A release is described in the layout of the organisation: highlights, changes, checksums. Each package is built, installed,
   used and taken away on Debian, Ubuntu, Fedora and Arch Linux before a release.

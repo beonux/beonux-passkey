@@ -211,9 +211,13 @@ fn the_loop_serves_the_page() {
     assert_eq!(says(&asks(&page("page"), "nothing\n")), "?\n");
     // Passkeys from before the home of this account was made.
     let (folder, me) = (folder("page"), me());
-    accounts(&folder, &[me]);
+    let other = me + 1;
+    accounts(&folder, &[me, other]);
     let list = [vec![0; 12], List::default().write()].concat();
-    fs::write(folder.join(format!("lists/{me}.list")), list).expect("a list");
+    for owner in [me, other] {
+        let file = folder.join(format!("lists/{owner}.list"));
+        fs::write(file, &list).expect("a list");
+    }
     let person = format!("(uo) {me} \"/\"\ns \"user\"\nb false");
     fs::write(folder.join("session"), person).expect("the person");
     assert_eq!(says(&asks(&page("page"), "list\n")), "earlier\n");
@@ -223,8 +227,9 @@ fn the_loop_serves_the_page() {
     thread::sleep(Duration::from_millis(500));
     replace(&seat("page"), "2");
     assert_eq!(says(&stream), "away\n");
-    // The account is removed.
-    let file = folder.join(format!("lists/{me}.list"));
+    // An account is removed. It is not that of the tests: they may run as
+    // root, whose account always stays.
+    let file = folder.join(format!("lists/{other}.list"));
     replace(&folder.join("passwd"), "root:x:0:0::/root:/bin/sh\n");
     let start = Instant::now();
     while file.exists() {
