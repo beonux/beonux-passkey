@@ -247,6 +247,7 @@ One small file uses `unsafe`, to ask Linux which account is at the other end of 
 - [User manual](docs/USER-MANUAL.md)
 - [Architecture](docs/ARCHITECTURE.md), and why it is [a security key in software](docs/adr/0001-a-security-key-in-software.md) and [not tied to the system](docs/adr/0002-not-tied-to-the-system.md)
 - [Threat model](docs/THREAT_MODEL.md)
+- [Dependencies](docs/DEPENDENCIES.md): what comes from elsewhere, and why
 - [Packaging](docs/PACKAGING.md)
 - [Plan](docs/IMPLEMENTATION-PLAN.md): what was tried and what is left
 - [The socket for System Settings](docs/PAGE.md)
