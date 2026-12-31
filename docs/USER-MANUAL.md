@@ -6,7 +6,13 @@ A passkey signs you in to a website without a password for that website. Beonux 
 
 ## Before the first one
 
-**Your passkeys stay on this computer.** When it breaks, or its security chip is cleared, they are gone, and nobody can bring them back. So give every website a second way in: a passkey on your phone, a security key, or the codes that the website offers for that case.
+**Your passkeys stay on this computer.** When it breaks, or its security chip is cleared, they are gone. Nobody can bring them back.
+
+So give every website a second way in:
+
+- a passkey on your phone
+- a security key
+- the codes that the website offers for that case
 
 In this version passkeys are for websites. You sign in to the computer itself with its password, as before.
 
