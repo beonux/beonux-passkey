@@ -3,6 +3,11 @@
 | Command | What it does | Needs |
 | :--- | :--- | :--- |
 | `make test` | Format, lints, documentation, licences of crates, complexity, pages, tests | cargo-deny, rust-code-analysis-cli, swtpm, openssl |
+| `make check` | The same without the tests. Each part has a command of its own: `make fmt`, `make lint`, `make doc`, `make deny`, `make complexity`, `make dependencies`, `make names`, `make pages` | cargo-deny, rust-code-analysis-cli |
+| `make build` | Builds the service as the packages do | Rust |
+| `make install` | Builds it, and puts the service, its unit and the manual page under `DESTDIR` | Rust |
+| `make uninstall` | Takes away what `make install` put there, and nothing else | nothing |
+| `make clean` | Takes away `target/` | Rust |
 | `make verify-install` | Installs into `target/stage`, and compares the files, the unit and the manual page with what they must be | Rust; groff for the layout of the page |
 | `scripts/release.sh beonux-passkey source` | Writes the archives of a release into `dist/`, and sends nothing | Rust, Git |
 | `make coverage` | Fails below 100 percent of lines, functions and regions | cargo-llvm-cov, swtpm, openssl |
