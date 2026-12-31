@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- The check for functions that are hard to read measures every Rust and Python file that git knows. It had a list of folders.
 - Add the design.
 - Add the language of the TPM: make a key, sign, hash.
 - Add the language of the browser: packets, CBOR and the requests of CTAP 2.0.
