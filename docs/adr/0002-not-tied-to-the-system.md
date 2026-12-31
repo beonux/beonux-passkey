@@ -4,7 +4,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-29
-- **Decided by:** Sebastien Rousseau
+- **Decided by:** The author of the code. The owner confirms it with the signed release
 
 ## Context
 

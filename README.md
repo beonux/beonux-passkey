@@ -116,6 +116,7 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | [beonux-clock](https://github.com/beonux/beonux-clock) | Clock: world times, alarms, a stopwatch and timers. In preparation. | Apps |
 | [beonux-qr](https://github.com/beonux/beonux-qr) | QR codes, as a Rust library. | System |
 | [beonux-passkey](https://github.com/beonux/beonux-passkey) | Passkeys kept on the computer. In preparation. | System |
+| [beonux-inventory](https://github.com/beonux/beonux-inventory) | The search of everything Beonux is made of. In preparation. | System |
 | [beonux-decisions](https://github.com/beonux/beonux-decisions) | The rules for updates and for going back, with their proofs. | System |
 | [beonux-upgrade](https://github.com/beonux/beonux-upgrade) | Updates: look for one, try it, keep it or go back. | Maintenance |
 | [beonux-recovery](https://github.com/beonux/beonux-recovery) | Tools that repair a computer that does not start. | Maintenance |
@@ -248,6 +249,8 @@ One small file uses `unsafe`, to ask Linux which account is at the other end of 
 - [Architecture](docs/ARCHITECTURE.md), and why it is [a security key in software](docs/adr/0001-a-security-key-in-software.md) and [not tied to the system](docs/adr/0002-not-tied-to-the-system.md)
 - [Threat model](docs/THREAT_MODEL.md)
 - [Dependencies](docs/DEPENDENCIES.md): what comes from elsewhere, and why
+- [Check who signed it](docs/VERIFYING.md): commits, tags and files
+- [Decisions](docs/adr/README.md): what was decided, and why
 - [Packaging](docs/PACKAGING.md)
 - [Plan](docs/IMPLEMENTATION-PLAN.md): what was tried and what is left
 - [The socket for System Settings](docs/PAGE.md)

@@ -2,7 +2,7 @@
 
 # Packaging beonux-passkey
 
-For people who make a package for a distribution. **Please wait with it.** Nothing is released yet, and the service was never tried on a real security chip. The addresses below are those that a release will have. [`pkg/`](../pkg/) has a recipe for Arch and one for Debian and Ubuntu.
+For people who make a package for a distribution. **Please wait with it.** Nothing is released yet, and the service was never tried on a real security chip. The addresses below are those that a release will have. [`pkg/`](../pkg/) has recipes for Arch Linux, Fedora, and Debian and Ubuntu. Before each release, CI builds the package on Debian, Ubuntu, Fedora and Arch Linux, installs it, uses it and takes it away.
 
 ## What you take
 
@@ -47,14 +47,14 @@ The last line asks GitHub whether our release workflow built the file.
 tar xf beonux-passkey-0.0.1.tar.gz
 cd beonux-passkey-0.0.1
 CARGO_NET_OFFLINE=true make build
-make install DESTDIR=/the/folder/of/your/package
+make install PREFIX=/usr DESTDIR=/the/folder/of/your/package
 ```
 
 ## Where the files go
 
 | File | Why there |
 | :--- | :--- |
-| `/usr/lib/beonux/beonux-passkeyd` | The service. The unit names this place |
+| `/usr/lib/beonux/beonux-passkeyd` | The service. The unit names this place, for any `PREFIX` |
 | `/usr/lib/systemd/system/beonux-passkey.service` | The unit, with its limits and all paths |
 | `/usr/lib/sysusers.d/beonux-passkey.conf` | The user of the service |
 | `/usr/lib/udev/rules.d/70-beonux-passkey.rules` | Lets that user, and nobody else, make the security key |

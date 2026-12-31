@@ -11,7 +11,9 @@
 # make anneal    what is proved about the compiled Rust, checked by Anneal
 # make licences  every file names its licence (reuse)
 
-.PHONY: check test build install verify-install fmt lint doc deny complexity dependencies names pages coverage bench seeds fuzz lean anneal licences clean
+.PHONY: uninstall check test build install verify-install fmt lint doc deny complexity dependencies names pages coverage bench seeds fuzz lean anneal licences clean
+PREFIX ?= /usr
+DESTDIR ?=
 
 test: check seeds
 	@cargo test --locked
@@ -21,17 +23,30 @@ build:
 
 # systemd, polkit and udev look in these folders, so there is no other prefix.
 install: build
-	@install -Dm0755 target/release/beonux-passkeyd "$(DESTDIR)/usr/lib/beonux/beonux-passkeyd"
-	@install -Dm0644 data/beonux-passkey.service "$(DESTDIR)/usr/lib/systemd/system/beonux-passkey.service"
-	@install -Dm0644 data/beonux-passkey.sysusers "$(DESTDIR)/usr/lib/sysusers.d/beonux-passkey.conf"
-	@install -Dm0644 data/70-beonux-passkey.rules "$(DESTDIR)/usr/lib/udev/rules.d/70-beonux-passkey.rules"
-	@install -Dm0644 data/org.beonux.passkey.policy "$(DESTDIR)/usr/share/polkit-1/actions/org.beonux.passkey.policy"
-	@install -Dm0644 man/beonux-passkeyd.8 "$(DESTDIR)/usr/share/man/man8/beonux-passkeyd.8"
-	@install -Dm0644 -t "$(DESTDIR)/usr/share/licenses/beonux-passkey" LICENSES/MIT.txt LICENSES/Apache-2.0.txt
+	@install -Dm0755 target/release/beonux-passkeyd "$(DESTDIR)$(PREFIX)/lib/beonux/beonux-passkeyd"
+	@install -Dm0644 data/beonux-passkey.service "$(DESTDIR)$(PREFIX)/lib/systemd/system/beonux-passkey.service"
+	@sed -i 's|^ExecStart=/usr/|ExecStart=$(PREFIX)/|' "$(DESTDIR)$(PREFIX)/lib/systemd/system/beonux-passkey.service"
+	@install -Dm0644 data/beonux-passkey.sysusers "$(DESTDIR)$(PREFIX)/lib/sysusers.d/beonux-passkey.conf"
+	@install -Dm0644 data/70-beonux-passkey.rules "$(DESTDIR)$(PREFIX)/lib/udev/rules.d/70-beonux-passkey.rules"
+	@install -Dm0644 data/org.beonux.passkey.policy "$(DESTDIR)$(PREFIX)/share/polkit-1/actions/org.beonux.passkey.policy"
+	@install -Dm0644 man/beonux-passkeyd.8 "$(DESTDIR)$(PREFIX)/share/man/man8/beonux-passkeyd.8"
+	@install -Dm0644 -t "$(DESTDIR)$(PREFIX)/share/licenses/beonux-passkey" LICENSES/MIT.txt LICENSES/Apache-2.0.txt
+
+uninstall:
+	@rm -f "$(DESTDIR)$(PREFIX)/lib/beonux/beonux-passkeyd" \
+		"$(DESTDIR)$(PREFIX)/lib/systemd/system/beonux-passkey.service" \
+		"$(DESTDIR)$(PREFIX)/lib/sysusers.d/beonux-passkey.conf" \
+		"$(DESTDIR)$(PREFIX)/lib/udev/rules.d/70-beonux-passkey.rules" \
+		"$(DESTDIR)$(PREFIX)/share/man/man8/beonux-passkeyd.8" \
+		"$(DESTDIR)$(PREFIX)/share/polkit-1/actions/org.beonux.passkey.policy"
+	@rm -rf "$(DESTDIR)$(PREFIX)/share/licenses/beonux-passkey"
 
 verify-install:
-	@$(MAKE) --no-print-directory install DESTDIR="$(CURDIR)/target/stage"
+	@rm -rf target/stage
+	@$(MAKE) --no-print-directory install PREFIX=/usr DESTDIR="$(CURDIR)/target/stage"
 	@python3 -I scripts/check_install.py target/stage
+	@$(MAKE) --no-print-directory uninstall PREFIX=/usr DESTDIR="$(CURDIR)/target/stage"
+	@python3 -I scripts/check_install.py target/stage --gone
 
 check: fmt lint doc deny complexity dependencies names pages
 

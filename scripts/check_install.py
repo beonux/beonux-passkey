@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""Check an installation: the files that belong there, and that the service is started as it asks."""
+"""Check an installation: the files that belong there, and that the service is started as it asks. `--gone` checks that none is left."""
 
 import re
 import shutil
@@ -24,11 +24,21 @@ def read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
+def compare(stage: Path, wanted: set[str]) -> set[str]:
+    """The files below this folder, which have to be these."""
+    found = {str(path.relative_to(stage)) for path in stage.rglob("*") if path.is_file()}
+    if found != wanted:
+        raise SystemExit(f"installation: missing {sorted(wanted - found)}, not expected {sorted(found - wanted)}")
+    return found
+
+
 def main() -> None:
     stage = Path(sys.argv[1])
-    found = {str(path.relative_to(stage)) for path in stage.rglob("*") if path.is_file()}
-    if found != WANTED:
-        raise SystemExit(f"installation: missing {sorted(WANTED - found)}, not expected {sorted(found - WANTED)}")
+    if "--gone" in sys.argv:
+        compare(stage, set())
+        print("installation: nothing is left of it")
+        return
+    found = compare(stage, WANTED)
 
     # Without arguments the program opens nothing and says which ones it needs.
     program = stage / "usr/lib/beonux/beonux-passkeyd"
