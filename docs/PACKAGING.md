@@ -12,7 +12,7 @@ A release has these files, and `SHA256SUMS` over all of them:
 | :--- | :--- |
 | `beonux-passkey-VERSION.tar.gz` | The source, as Git has it at the tag. It needs no crates, so there is nothing else to fetch |
 | `beonux-passkey-VERSION-x86_64-linux.tar.gz`, `-aarch64-linux.tar.gz` | The built files, laid out as below |
-| `beonux-passkey-VERSION.spdx.json` | The list of parts |
+| `beonux-passkey-VERSION.spdx.json`, `beonux-passkey-VERSION.cdx.json` | The list of parts, as SPDX and as CycloneDX |
 | `PKGBUILD` | The recipe for Arch, with the checksum of this release |
 
 ## Check where it comes from
