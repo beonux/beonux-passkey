@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
 
+- `make uninstall` takes away each file by its name, and a folder only when it is empty.
 - A release has its list of parts as CycloneDX too, beside SPDX. Tests hold the text of a release, both lists and the form of the pages.
 - [COMPARISON.md](docs/COMPARISON.md) has the steps for people who come from another place for passkeys.
 - CI checks the form of every page.

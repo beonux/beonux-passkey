@@ -63,7 +63,7 @@
 The first Beonux release, 0.0.1, contains it, for signing in to websites only. That release is not out yet, so there is nothing to install. The service works with Chrome and Firefox in a test machine, and [the plan](docs/IMPLEMENTATION-PLAN.md) says what follows. Three things were never tried: a real security chip, a real security key beside it, and a fingerprint reader. To read and test the code:
 
 ```sh
-git clone --branch feat/v0.0.1 https://github.com/beonux/beonux-passkey.git
+git clone https://github.com/beonux/beonux-passkey.git
 cd beonux-passkey
 cargo build --release
 ```
