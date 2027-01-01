@@ -67,6 +67,8 @@ pub struct Service {
     bus: Bus,
     keys: Keys,
     open: Option<Open>,
+    /// The number of a sign-in that has no passkey here, and since when. Another key may have one.
+    elsewhere: Option<(u64, Instant)>,
     visit: Option<Visit>,
     others: Option<Others>,
     /// What the person said no to, and when.
@@ -83,6 +85,7 @@ impl Service {
             bus,
             keys: Keys { tpm, store },
             open: None,
+            elsewhere: None,
             visit: None,
             others: None,
             refused: None,
@@ -121,7 +124,7 @@ impl Service {
             }
             Some(Task::Cancel { number }) => self.end(number, Err(Refusal::Cancelled)),
             Some(Task::Forget { .. }) => {
-                self.open = None;
+                self.let_go();
                 Vec::new()
             }
         });
@@ -132,7 +135,7 @@ impl Service {
     /// question to the person ends too.
     pub fn closed(&mut self) {
         self.link = Link::default();
-        self.open = None;
+        self.let_go();
         self.others = None;
         self.refused = None;
     }
@@ -140,7 +143,7 @@ impl Service {
     /// How long it can wait for the next packet or [`step`](Self::step).
     #[must_use]
     pub fn rest(&self) -> Duration {
-        let busy = self.open.is_some() || self.visit.is_some() || self.link.arrived() > 0;
+        let busy = self.waits() || self.visit.is_some() || self.link.arrived() > 0;
         if busy {
             STEP
         } else {
@@ -155,6 +158,9 @@ impl Service {
             if !stopped.is_empty() {
                 return stopped;
             }
+        }
+        if let Some((number, since)) = self.elsewhere {
+            return self.still_elsewhere(number, now.duration_since(since));
         }
         let Some(mut open) = self.open.take() else {
             return Vec::new();
@@ -177,8 +183,27 @@ impl Service {
         self.end(number, answer)
     }
 
-    fn end(&mut self, number: u64, answer: Result<Vec<u8>, Refusal>) -> Vec<Packet> {
+    /// Whether a request is open.
+    fn waits(&self) -> bool {
+        self.open.is_some() || self.elsewhere.is_some()
+    }
+
+    fn let_go(&mut self) {
         self.open = None;
+        self.elsewhere = None;
+    }
+
+    /// A browser takes the first key that answers for the one that the person chose. So this one keeps quiet
+    /// while they can touch another, and the browser ends the request.
+    fn still_elsewhere(&mut self, number: u64, waited: Duration) -> Vec<Packet> {
+        if waited > TO_ANSWER {
+            return self.end(number, Err(Refusal::NoCredentials));
+        }
+        self.link.waiting()
+    }
+
+    fn end(&mut self, number: u64, answer: Result<Vec<u8>, Refusal>) -> Vec<Packet> {
+        self.let_go();
         let message = answer.unwrap_or_else(Refusal::message);
         self.link.answer(number, &message)
     }
@@ -194,7 +219,7 @@ impl Service {
             Ok(Request::SignIn(asked)) => self.ask(sent, Wish::SignIn(asked), now),
             Err(refusal) => Err(refusal),
         };
-        if self.open.is_some() {
+        if self.waits() {
             return self.link.waiting();
         }
         self.end(number, answer)
@@ -213,7 +238,12 @@ impl Service {
     fn ask(&mut self, sent: Sent, wish: Wish, now: Instant) -> Result<Vec<u8>, Refusal> {
         let person = self.bus.person().map_err(failed)?;
         let person = person.ok_or(Refusal::NotAllowed)?;
-        if let Some(answer) = self.keys.at_once(person.owner, &wish)? {
+        let known = self.keys.at_once(person.owner, &wish);
+        if is_elsewhere(&wish, &known) {
+            self.elsewhere = Some((sent.number, now));
+            return Ok(Vec::new());
+        }
+        if let Some(answer) = known? {
             return Ok(answer);
         }
         // One question at a time: the person must know what a yes is for.
@@ -270,6 +300,12 @@ impl Service {
         self.others = Some(others);
         Ok(answer)
     }
+}
+
+/// Whether the person may have the passkey on another key. A browser that only looks gets its answer at once.
+fn is_elsewhere<T>(wish: &Wish, known: &Result<T, Failed>) -> bool {
+    let looks = matches!(wish, Wish::SignIn(asked) if asked.silent);
+    !looks && matches!(known, Err(Failed::Refused(Refusal::NoCredentials)))
 }
 
 /// Says in the journal what went wrong. No website and no account is named.

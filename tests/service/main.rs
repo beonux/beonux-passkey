@@ -254,17 +254,40 @@ fn a_website_without_a_passkey_asks_nobody() {
     let mut desk = Desk::new("none");
     desk.ask(1, &make("one.example", &[1], &[]));
     desk.fake.set("wait", "");
-    for silent in [false, true] {
-        let wish = sign_in("two.example", &[], silent);
-        assert_eq!(joined(&desk.begin(1, &wish)), [0x2E]);
-        let wish = sign_in("one.example", &[vec![9; 32]], silent);
-        assert_eq!(joined(&desk.begin(1, &wish)), [0x2E]);
+    let none = [("two.example", vec![]), ("one.example", vec![vec![9; 32]])];
+    for (website, allow) in none {
+        let look = sign_in(website, &allow, true);
+        assert_eq!(joined(&desk.begin(1, &look)), [0x2E]);
+        // Another key may have it, and the first answer counts as the person's choice: so there is none for long.
+        assert!(waits(&desk.begin(1, &sign_in(website, &allow, false))));
+        assert_eq!(desk.service.rest(), STEP);
+        assert!(waits(&desk.step(TO_ANSWER)));
+        assert_eq!(joined(&desk.step(STEP)), [0x2E]);
+        assert!(desk.step(STEP).is_empty());
     }
     // A silent look is answered at once, and says that nobody was asked.
     let looked = joined(&desk.begin(1, &sign_in("one.example", &[], true)));
     let map = fine(&looked);
     assert_eq!((bytes(&map, 2)[32], map.get(&Number(4))), (0, None));
     assert_eq!(joined(&desk.begin(1, &[7])), [0x30]);
+}
+
+#[test]
+fn a_browser_ends_the_wait_for_another_key() {
+    let mut desk = Desk::new("elsewhere");
+    let wish = sign_in("example.org", &[], false);
+    assert!(waits(&desk.begin(1, &wish)));
+    // The person touched the other key: the browser cancels here.
+    assert_eq!(joined(&desk.send(1, 0x91, &[])), [0x2D]);
+    assert!(desk.step(STEP).is_empty());
+    // It begins again on its channel, or goes away.
+    assert!(waits(&desk.begin(1, &wish)));
+    desk.send(1, 0x86, &[0; 8]);
+    assert!(desk.step(STEP).is_empty());
+    assert!(waits(&desk.begin(1, &wish)));
+    desk.service.closed();
+    assert!(desk.step(STEP).is_empty());
+    assert_eq!(desk.service.rest(), REST);
 }
 
 #[test]

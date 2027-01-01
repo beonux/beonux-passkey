@@ -181,7 +181,8 @@ fn passkeys_of_an_earlier_account_need_a_decision() {
     assert_eq!(desk.finish(waiting), [0x30]);
     // Nothing is served, and no new one is made.
     assert_eq!(desk.ask(1, &sign_in("one.example", &[], true)), [0x2E]);
-    assert_eq!(desk.ask(1, &sign_in("one.example", &[], false)), [0x2E]);
+    assert!(waits(&desk.begin(1, &sign_in("one.example", &[], false))));
+    assert_eq!(joined(&desk.send(1, 0x91, &[])), [0x2D]);
     assert_eq!(desk.ask(1, &make("two.example", &[1], &[])), [0x30]);
     assert_eq!(done(&mut desk, Wanted::Remove(ids[0])), Answer::Unknown);
     assert_eq!(done(&mut desk, Wanted::Adopt), Answer::Kept);

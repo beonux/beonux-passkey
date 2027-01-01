@@ -43,6 +43,7 @@ System Settings lists your passkeys, and removes one after it asked for your pas
 | What happens | What it means |
 | :--- | :--- |
 | The browser finds no security key | The computer has no TPM 2.0, or it is turned off in the settings that come before the system starts. Macs with a T2 chip have none that Linux can use. Use a phone or a security key |
+| The browser asks for a security key, and no window of the computer comes | This computer has no passkey for that website. Touch the security key that has it, or cancel and sign in another way |
 | The website does not know the passkey | It was removed there. Remove it here too, and make a new one |
 | System Settings speaks of an earlier account | The passkeys are from before your home folder was made. An administrator decides whether they are yours |
 

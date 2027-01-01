@@ -63,6 +63,8 @@ When a website has several accounts here and names none of them, one yes counts 
 
 A browser may look whether a passkey is there without asking the person. That answer says that nobody was asked, so no website accepts it as a sign-in.
 
+When a website wants a sign-in and no passkey for it is here, the service does not say so at once. A browser asks every key it finds, and takes the first that answers for the one the person chose. An answer from here would end the sign-in before they can touch their own key. So the service waits without a window, until the browser takes the request back or 60 seconds are over.
+
 ### The person
 
 The service asks polkit, for the session in front of the screen, with a rule that wants the person's own password each time and does not remember it. The window, the fingerprint reader and the lock after wrong passwords are those of the system. No password passes through this program.

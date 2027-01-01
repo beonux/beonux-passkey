@@ -12,6 +12,8 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
 
+- Sign in on a website with a security key beside this service. Without a passkey for the website it now keeps quiet for a minute:
+  it answered at once, and Chrome took that for the key of the person and ended the sign-in.
 - `make uninstall` takes away each file by its name, and a folder only when it is empty.
 - A release has its list of parts as CycloneDX too, beside SPDX. Tests hold the text of a release, both lists and the form of the pages.
 - [COMPARISON.md](docs/COMPARISON.md) has the steps for people who come from another place for passkeys.
