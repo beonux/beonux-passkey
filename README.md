@@ -181,7 +181,7 @@ What a browser sends is refused unless it is in the one form that CTAP allows. T
 
 ### A service with little power
 
-The service has a user of its own and no rights of the administrator. systemd leaves it two devices, the system bus, one folder and one local socket. It has no network. Of the home folders it looks only when they were made.
+The service has a user of its own and no rights of the administrator. systemd leaves it two devices, the system bus, one folder and one local socket. It has no network. It reads only the date on which each home folder was made.
 
 ### The list survives a power cut
 
