@@ -34,7 +34,7 @@ Three sides are not trusted: whatever sends packets to the security key, whateve
 
 ## What was never tried
 
-A real chip, a real security key beside this one, and a fingerprint reader. The tests use `swtpm`, a TPM in software.
+A real chip and a fingerprint reader. The tests use `swtpm`, a TPM in software. A real security key beside this one was tried in a test machine with Chrome, not with Firefox.
 
 ## Reports
 

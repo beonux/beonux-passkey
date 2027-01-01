@@ -13,7 +13,7 @@ As of 30 December 2026, for version 0.0.1: signing in to websites, and nothing e
 | 3 | The list, written whole or not at all, one owner for each entry | [list.rs](../tests/list.rs), [List.lean](../proofs/PasskeyProofs/List.lean) |
 | 4 | The question through polkit, and its end when the session changes | [person.rs](../tests/person.rs); in a test machine: yes, cancel, no answer, a second question at once, another screen, a name of 253 characters |
 | 5 | The service, with its user and its limits | [service](../tests/service/main.rs); in a test machine: a new passkey, a sign-in, a second account, a silent look, a cancelled request, a browser that closes, a second person at the screen, the sign-in screen |
-| 6 | Chrome and Firefox | in a test machine, both from Flathub; and in an image of Beonux on webauthn.io with Chrome, with a sign-in after a restart |
+| 6 | Chrome and Firefox | in a test machine, both from Flathub; and in an image of Beonux on webauthn.io with Chrome, with a sign-in after a restart; on 1 January 2027 also with a real security key beside this one, a YubiKey: a new passkey on it, and a sign-in with it |
 | 7 | The page in System Settings, and the end of a list with its account | in an image of Beonux with Chrome and a TPM in software, in English and French |
 | 8 | `make install`, recipes for Arch and Debian, a manual page | `make verify-install`, [PACKAGING.md](PACKAGING.md) |
 
@@ -22,7 +22,7 @@ As of 30 December 2026, for version 0.0.1: signing in to websites, and nothing e
 | What | Why it is open |
 | :--- | :--- |
 | A real computer with a real TPM | every test so far used a TPM in software |
-| A real security key beside this one | not tried |
+| A real security key beside this one in Firefox | tried in Chrome only |
 | A fingerprint reader | not tried |
 | A real power cut | tests cut the writing and fill the disk |
 
