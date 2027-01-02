@@ -60,7 +60,9 @@
 
 ## Install
 
-The first Beonux release, 0.0.1, contains it, for signing in to websites only. That release is not out yet, so there is nothing to install. The service works with Chrome and Firefox in a test machine, and [the plan](docs/IMPLEMENTATION-PLAN.md) says what follows. Two things were never tried: a real security chip and a fingerprint reader. A real security key beside it worked in Chrome in a test machine. To read and test the code:
+The first Beonux release, 0.0.1, contains it, for signing in to websites only. That release is not out yet, so there is nothing to install.
+
+The service works with Chrome and Firefox in a test machine, and [the plan](docs/IMPLEMENTATION-PLAN.md) says what follows. Two things were never tried: a real security chip and a fingerprint reader. A real security key beside it worked in Chrome in a test machine. To read and test the code:
 
 ```sh
 git clone https://github.com/beonux/beonux-passkey.git
@@ -113,6 +115,7 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | [beonux-music](https://github.com/beonux/beonux-music) | Audio Player. In preparation. | Apps |
 | [beonux-terminal](https://github.com/beonux/beonux-terminal) | Terminal, for people who type commands. In preparation. | Apps |
 | [beonux-calculator](https://github.com/beonux/beonux-calculator) | Calculator, with exact fractions, units and a list of sums. In preparation. | Apps |
+| [beonux-app-store](https://github.com/beonux/beonux-app-store) | Apps: find and get what does a task. In preparation. | Apps |
 | [beonux-calendar](https://github.com/beonux/beonux-calendar) | Calendar, kept in one file on the computer. In preparation. | Apps |
 | [beonux-clock](https://github.com/beonux/beonux-clock) | Clock: world times, alarms, a stopwatch and timers. In preparation. | Apps |
 | [beonux-qr](https://github.com/beonux/beonux-qr) | QR codes, as a Rust library. | System |
@@ -193,7 +196,24 @@ Linux may give the number of a removed account to a new one. The list is erased 
 
 ### Rules with a proof
 
-[Lean](proofs/PasskeyProofs/) shows on a model that nothing is signed as confirmed without a yes, that requests from before a change of the person are never served, that reading stays inside the answer, that no number changes on its way into a signature, that a message cut into packets arrives whole, that nobody reaches the list of another person, and that a list is erased only when its account is known to be gone or an administrator said so. [Anneal](proofs/anneal/) checks the compiled Rust of six decisions: whether an answer of the chip may be used, whether a request is only a silent look, which passkeys a website is offered, what counts as a yes of the person, when the next account may follow without a new question, and when an account counts as gone.
+[Lean](proofs/PasskeyProofs/) shows on a model:
+
+- Nothing is signed as confirmed without a yes.
+- A request from before a change of the person is never served.
+- Reading stays inside the answer of the chip.
+- No number changes on its way into a signature.
+- A message that is cut into packets arrives whole.
+- Nobody reaches the list of another person.
+- A list is erased only when its account is known to be gone, or when an administrator said so.
+
+[Anneal](proofs/anneal/) checks the compiled Rust of six decisions:
+
+- whether an answer of the chip may be used
+- whether a request is only a silent look
+- which passkeys a website is offered
+- what counts as a yes of the person
+- when the next account may follow without a new question
+- when an account counts as gone
 
 ---
 
@@ -240,7 +260,9 @@ make coverage
 
 ## Security
 
-One small file uses `unsafe`, to ask Linux which account is at the other end of the socket. The rest refuses it. The library opens nothing by itself. The program opens the devices and the folder that it is given, the list of accounts, the file that says who sits at the computer, and its socket, and it starts `busctl` to ask who is signed in. [The threat model](docs/THREAT_MODEL.md#what-is-not-stopped) says what passkeys on a computer do not protect from. Use the [security policy](SECURITY.md) for vulnerability reports.
+One small file uses `unsafe`, to ask Linux which account is at the other end of the socket. The rest refuses it. The library opens nothing by itself.
+
+The program opens the devices and the folder that it is given, and its socket. It reads the list of accounts and the file that says who sits at the computer. It starts `busctl` to ask who is signed in. [The threat model](docs/THREAT_MODEL.md#what-is-not-stopped) says what passkeys on a computer do not protect from. Use the [security policy](SECURITY.md) for vulnerability reports.
 
 ---
 
